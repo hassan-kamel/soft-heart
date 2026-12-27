@@ -1,5 +1,5 @@
 import { colors, radius, space, typeScale } from '@good-heart/design-system';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { holdCelebrations } from '../../lib/celebration-hold';
 import { copy } from '../../lib/copy';
 import { appFonts } from '../../lib/fonts';
 import { directionStyle, textDirection, textStart } from '../../lib/rtl';
@@ -31,6 +32,7 @@ export function Sheet({
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
+  useEffect(() => holdCelebrations(), []);
   return (
     <Modal transparent animationType="slide" onRequestClose={onClose}>
       <KeyboardAvoidingView
