@@ -2,36 +2,68 @@ import {
   QADA_COUNT_MAX,
   FARD_KEYS,
   isPrayed,
+  mostLeft,
+  perPrayer,
   planLength,
+  qadaKey,
   type DayItems,
+  type FardKey,
   type FardStatus,
+  type PerPrayer,
 } from '@good-heart/core';
 import { copy } from './copy';
 import type { QadaPlan } from './types';
 
 /** What Today shows of the make-up plan, decided apart from the screens. */
 
+/** One prayer's make-ups. */
+export type MadeUp = { prayer: FardKey; count: number };
+
+/** What a prayer's card holds today: make-ups of one prayer, its own first. */
+export function madeUpWith(qada: DayItems['qada'], slot: FardKey): MadeUp {
+  const countOf = (prayer: FardKey) => qada?.[qadaKey(slot, prayer)] ?? 0;
+  const prayer = [slot, ...FARD_KEYS].find((key) => countOf(key) > 0) ?? slot;
+  return { prayer, count: countOf(prayer) };
+}
+
+/** Saves one prayer's make-ups on a card and clears any other there. */
+export function cardPatch(
+  slot: FardKey,
+  made: MadeUp,
+): NonNullable<DayItems['qada']> {
+  return Object.fromEntries(
+    FARD_KEYS.map((prayer) => [
+      qadaKey(slot, prayer),
+      prayer === made.prayer ? made.count : 0,
+    ]),
+  );
+}
+
 export type QadaButtonState =
-  | { kind: 'hidden' }
-  | { kind: 'offer'; add: number }
-  | { kind: 'logged'; count: number };
+  { kind: 'hidden' } | ({ kind: 'offer' | 'logged' } & MadeUp);
 
 /** The make-up button on one prayer's card. */
 export function qadaButton(p: {
   plan: QadaPlan | null | undefined;
+  slot: FardKey;
   status: FardStatus | null;
-  /** Make-ups already logged with this prayer. */
-  count: number;
+  /** Make-ups already logged on this card. */
+  made: MadeUp;
   locked: boolean;
 }): QadaButtonState {
-  const { plan, status, count, locked } = p;
+  const { plan, slot, status, made, locked } = p;
   if (!plan || plan.pace === null || locked) return { kind: 'hidden' };
-  if (count > 0) return { kind: 'logged', count };
-  if (!isPrayed(status) || plan.remaining === 0) return { kind: 'hidden' };
-  return {
-    kind: 'offer',
-    add: Math.min(plan.pace, plan.remaining, QADA_COUNT_MAX),
-  };
+  if (made.count > 0) return { kind: 'logged', ...made };
+  const left = leftByPrayer(plan);
+  // Its own prayer while some is left, then the one with the most.
+  const prayer = left[slot] > 0 ? slot : mostLeft(left);
+  if (!isPrayed(status) || !prayer) return { kind: 'hidden' };
+  const count = Math.min(plan.pace, left[prayer], QADA_COUNT_MAX);
+  return { kind: 'offer', prayer, count };
+}
+
+export function leftByPrayer(plan: QadaPlan): PerPrayer {
+  return perPrayer((key) => plan.byPrayer[key].left);
 }
 
 export function qadaCardKind(

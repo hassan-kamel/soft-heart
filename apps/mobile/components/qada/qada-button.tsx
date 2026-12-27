@@ -1,9 +1,10 @@
+import type { FardKey } from '@good-heart/core';
 import { colors, radius } from '@good-heart/design-system';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { copy } from '../../lib/copy';
+import { copy, fardLabels } from '../../lib/copy';
 import { appFonts } from '../../lib/fonts';
-import type { QadaButtonState } from '../../lib/qada-view';
+import type { MadeUp, QadaButtonState } from '../../lib/qada-view';
 import { textDirection, textStart } from '../../lib/rtl';
 import { Icon } from '../icons';
 import { PressableScale, enter, popIn } from '../motion';
@@ -12,33 +13,42 @@ import { CountStepper } from '../number-field';
 /** One tap logs the plan's make-ups with a prayer; a second tap edits them. */
 export function QadaButton({
   state,
-  prayer,
+  slot,
   open,
   onLog,
   onToggle,
 }: {
   state: Exclude<QadaButtonState, { kind: 'hidden' }>;
-  prayer: string;
+  /** The prayer whose card this is. */
+  slot: FardKey;
   open: boolean;
-  onLog: (count: number) => void;
+  onLog: (made: MadeUp) => void;
   onToggle: () => void;
 }) {
+  const { prayer, count } = state;
+  // Named only when it is not the card's own prayer.
+  const other = prayer === slot ? null : fardLabels[prayer];
+  const said = other
+    ? copy.qada.logOtherWith(count, other, fardLabels[slot])
+    : copy.qada.logWith(count, fardLabels[slot]);
   if (state.kind === 'offer')
     return (
       <PressableScale
         accessibilityRole="button"
-        accessibilityLabel={copy.qada.logWith(state.add, prayer)}
-        onPress={() => onLog(state.add)}
+        accessibilityLabel={said}
+        onPress={() => onLog({ prayer, count })}
         haptics
         style={styles.button}
       >
-        <Text style={styles.label}>{copy.qada.add(state.add)}</Text>
+        <Text style={styles.label}>
+          {other ? copy.qada.addOther(count, other) : copy.qada.add(count)}
+        </Text>
       </PressableScale>
     );
   return (
     <PressableScale
       accessibilityRole="button"
-      accessibilityLabel={`${copy.qada.logWith(state.count, prayer)}${copy.comma}${copy.qada.edit}`}
+      accessibilityLabel={`${said}${copy.comma}${copy.qada.edit}`}
       accessibilityState={{ expanded: open }}
       onPress={onToggle}
       style={[styles.button, styles.logged]}
@@ -52,7 +62,7 @@ export function QadaButton({
         />
       </Animated.View>
       <Text style={[styles.label, styles.loggedLabel]}>
-        {copy.qadaCount(state.count)}
+        {other ? copy.qada.loggedOther(count, other) : copy.qadaCount(count)}
       </Text>
     </PressableScale>
   );
@@ -60,26 +70,29 @@ export function QadaButton({
 
 /** Opens under the prayer to change how many were made up with it. */
 export function QadaEditor({
-  prayer,
-  value,
+  slot,
+  made,
   max,
   onChange,
 }: {
-  prayer: string;
-  value: number;
+  slot: FardKey;
+  made: MadeUp;
   max: number;
-  onChange: (count: number) => void;
+  onChange: (made: MadeUp) => void;
 }) {
+  const { prayer, count } = made;
   return (
     <View style={styles.editor}>
       <Text style={[styles.question, textDirection()]}>
-        {copy.qada.howManyWith(prayer)}
+        {prayer === slot
+          ? copy.qada.howManyWith(fardLabels[slot])
+          : copy.qada.howManyOther(fardLabels[prayer], fardLabels[slot])}
       </Text>
       <CountStepper
-        value={value}
+        value={count}
         min={0}
         max={max}
-        onChange={onChange}
+        onChange={(next) => onChange({ prayer, count: next })}
         lessLabel={copy.qada.less}
         moreLabel={copy.qada.more}
       />

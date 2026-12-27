@@ -15,7 +15,7 @@ import { Icon } from '../icons';
 import { PressableScale } from '../motion';
 import { CountStepper } from '../number-field';
 import { Card, ProgressBar } from '../ui';
-import { useSavedCount } from './use-saved-count';
+import { useSavedValue } from './use-saved-value';
 
 /** Both calendars for a stored date. */
 export function bothDates(date: string): { hijri: string; gregorian: string } {
@@ -40,7 +40,7 @@ export function QadaCard({
   onOpen: () => void;
   onSaveExtra: (count: number) => Promise<unknown>;
 }) {
-  const [shownExtra, setExtra] = useSavedCount(extra, onSaveExtra);
+  const [shownExtra, setExtra] = useSavedValue(extra, onSaveExtra);
   const kind = qadaCardKind(plan);
   if (!plan || kind === 'hidden') return null;
   const finished = kind === 'finished';

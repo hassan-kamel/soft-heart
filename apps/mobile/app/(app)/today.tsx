@@ -46,6 +46,7 @@ import { useLocale } from '../../lib/i18n/locale-context';
 import type { DayItems, JourneyData } from '../../lib/types';
 import { copy } from '../../lib/copy';
 import { prayerView, prayersPoints } from '../../lib/day-model';
+import { cardPatch, madeUpWith } from '../../lib/qada-view';
 import { useDay } from '../../lib/day-store';
 import { heroLine } from '../../lib/hero';
 import { authStorage } from '../../lib/storage';
@@ -298,8 +299,8 @@ export default function TodayScreen() {
                 busy={busyKey === key}
                 locked={locked}
                 plan={plan}
-                madeUp={day.items.qada?.[key] ?? 0}
-                onSaveMadeUp={(n) => saveMadeUp({ [key]: n })}
+                madeUp={madeUpWith(day.items.qada, key)}
+                onSaveMadeUp={(made) => saveMadeUp(cardPatch(key, made))}
               />
             </Enter>
           ))}

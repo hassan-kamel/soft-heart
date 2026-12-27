@@ -1,5 +1,12 @@
 import type { FardKey, FardStatus } from '@good-heart/core';
 
+/** A count of make-ups after «قضيت». */
+function makeUpsAr(n: number): string {
+  if (n === 1) return 'فائتة واحدة';
+  if (n === 2) return 'فائتتين';
+  return `${n} ${n <= 10 ? 'فوائت' : 'فائتة'}`;
+}
+
 /**
  * Arabic interface copy. Follows `handoff/qalb-saleem-design/README.md`:
  * the product is «قلب سليم», touch entry is «يدوي», the scorecard is
@@ -838,17 +845,15 @@ export const catalogAr = {
     about: 'تقريبًا',
     title: 'خطة القضاء',
     add: (n: number) => (n === 1 || n > 10 ? `+${n} فائتة` : `+${n} فوائت`),
-    logWith: (n: number, prayer: string) => {
-      const count =
-        n === 1
-          ? 'فائتة واحدة'
-          : n === 2
-            ? 'فائتتين'
-            : `${n} ${n <= 10 ? 'فوائت' : 'فائتة'}`;
-      return `قضيت ${count} مع ${prayer}`;
-    },
+    addOther: (n: number, prayer: string) => `+${n} ${prayer}`,
+    loggedOther: (n: number, prayer: string) => `${n} ${prayer}`,
+    logWith: (n: number, prayer: string) => `قضيت ${makeUpsAr(n)} مع ${prayer}`,
+    logOtherWith: (n: number, other: string, prayer: string) =>
+      `قضيت ${makeUpsAr(n)} من ${other} مع ${prayer}`,
     edit: 'تعديل',
     howManyWith: (prayer: string) => `كم قضيت مع ${prayer}؟`,
+    howManyOther: (other: string, prayer: string) =>
+      `كم قضيت من ${other} مع ${prayer}؟`,
     today: (done: number, target: number) => `${done} من ${target} اليوم`,
     leftToday: (n: number) => `بقي ${n}`,
     doneToday: 'أتممت خطة اليوم',

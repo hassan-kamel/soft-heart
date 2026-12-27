@@ -813,10 +813,16 @@ export const catalogEn = {
     about: 'Roughly',
     title: 'Make-up plan',
     add: (n: number) => (n === 1 ? '+1 make-up' : `+${n} make-ups`),
+    addOther: (n: number, prayer: string) => `+${n} ${prayer}`,
+    loggedOther: (n: number, prayer: string) => `${n} ${prayer}`,
     logWith: (n: number, prayer: string) =>
       `${n === 1 ? '1 make-up' : `${n} make-ups`} prayed with ${prayer}`,
+    logOtherWith: (n: number, other: string, prayer: string) =>
+      `${n === 1 ? '1 make-up' : `${n} make-ups`} of ${other} prayed with ${prayer}`,
     edit: 'Edit',
     howManyWith: (prayer: string) => `How many with ${prayer}?`,
+    howManyOther: (other: string, prayer: string) =>
+      `How many of ${other} with ${prayer}?`,
     today: (done: number, target: number) => `${done} of ${target} today`,
     leftToday: (n: number) => `${n} to go`,
     doneToday: 'Today’s plan is done',
