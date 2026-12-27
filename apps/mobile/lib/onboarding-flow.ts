@@ -56,7 +56,10 @@ const QUESTIONS: readonly Step[] = ['gender', 'age', 'since', 'before', 'plan'];
 /** Where the age control starts; the person moves it to their own. */
 const START_AGE = 25;
 
-export function startFlow(kind: FlowKind, from?: QadaAnswers): FlowState {
+/** The stored answers and pace, when answering again. */
+export type FlowFrom = QadaAnswers & { pace: number | null };
+
+export function startFlow(kind: FlowKind, from?: FlowFrom): FlowState {
   return {
     kind,
     step: FIRST_STEP[kind],
@@ -66,7 +69,7 @@ export function startFlow(kind: FlowKind, from?: QadaAnswers): FlowState {
     years: Math.floor((from?.committedMonths ?? 0) / 12),
     months: (from?.committedMonths ?? 0) % 12,
     prayersBefore: from?.prayersBefore ?? null,
-    pace: QADA_PACES[0],
+    pace: from?.pace ?? QADA_PACES[0],
   };
 }
 

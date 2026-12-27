@@ -226,3 +226,33 @@ test("a closed day's breakdown adds up to its stored total", async () => {
     30,
   );
 });
+
+test('make-ups beyond what was left do not cancel a later missed prayer', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await correctQadaRemaining(ctx, 3);
+  await log(ctx, { qada: { extra: 20 } });
+  // The same day the count can still be put right.
+  await log(ctx, { qada: { extra: 2 } });
+  assert.equal((await getQadaPlan(ctx))?.remaining, 1);
+  await log(ctx, { qada: { extra: 20 } });
+  ctx.setNow('2026-12-29T10:00:00Z');
+  await log(ctx, { fard: { fajr: 'missed', asr: 'missed' } });
+  const p = await getQadaPlan(ctx);
+  assert.equal(p?.remaining, 2);
+  assert.equal(p?.finishedDate, null);
+  await log(ctx, { qada: { fajr: 1 } });
+  assert.equal((await getQadaPlan(ctx))?.remaining, 1);
+});
+
+test('correcting a mistaken "missed" is not finishing the plan again', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await correctQadaRemaining(ctx, 5);
+  assert.equal((await log(ctx, { qada: { fajr: 5 } })).qadaFinished, true);
+  ctx.setNow('2027-01-10T10:00:00Z');
+  await log(ctx, { fard: { isha: 'missed' } });
+  const fixed = await log(ctx, { fard: { isha: 'alone' } });
+  assert.equal(fixed.qadaFinished, undefined);
+  assert.equal((await getQadaPlan(ctx))?.remaining, 0);
+});

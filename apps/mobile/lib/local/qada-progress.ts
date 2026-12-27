@@ -27,6 +27,8 @@ export async function readPlanRow(db: SqlDb): Promise<QadaPlanRow | null> {
   return db.get<QadaPlanRow>('SELECT * FROM qada_plan WHERE id = 1');
 }
 
+const LAST_DATE = '9999-12-31';
+
 /**
  * Always summed from the stored days, never kept as a running number, so an
  * undo or a restored backup can't leave it wrong. 'qada.%' includes the
@@ -36,6 +38,7 @@ export async function readProgress(
   db: SqlDb,
   plan: QadaPlanRow,
   today: string,
+  until = LAST_DATE,
 ): Promise<QadaProgress> {
   const sums = await db.get<{
     made_up: number | null;
@@ -53,8 +56,8 @@ export async function readProgress(
              WHERE e.start_date <= d.date AND e.end_date >= d.date)
          THEN 1 END) AS missed
      FROM day_items i JOIN days d ON d.id = i.day_id
-     WHERE d.date >= ?`,
-    [today, plan.start_date],
+     WHERE d.date >= ? AND d.date <= ?`,
+    [today, plan.start_date, until],
   );
   const madeUp = sums?.made_up ?? 0;
   const missed = sums?.missed ?? 0;
@@ -88,4 +91,20 @@ export async function settleQadaPlan(
     finished ? today : null,
   ]);
   return finished;
+}
+
+/**
+ * When a day closes, make-ups beyond what was left stop counting: otherwise
+ * they would silently cancel prayers missed later. Until then an undo still
+ * works. The day itself is not touched, only the plan's correction.
+ */
+export async function dropQadaSurplus(db: SqlDb, day: string): Promise<void> {
+  const plan = await readPlanRow(db);
+  if (!plan || plan.pace === null) return;
+  const { madeUp, missed } = await readProgress(db, plan, day, day);
+  const left = plan.estimate + plan.adjustment + missed - madeUp;
+  if (left >= 0) return;
+  await db.run('UPDATE qada_plan SET adjustment = ? WHERE id = 1', [
+    plan.adjustment - left,
+  ]);
 }

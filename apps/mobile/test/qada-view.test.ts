@@ -1,6 +1,7 @@
+import type { DayItems } from '@good-heart/core';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { FardStatus } from '@good-heart/core';
+import type { DayItems, FardStatus } from '@good-heart/core';
 import { setLocale } from '../lib/i18n/locale-store';
 import { createLatestSave } from '../lib/latest-save';
 import {
@@ -12,6 +13,7 @@ import {
   qadaToday,
   readCount,
   shouldCelebrateQada,
+  manualPatch,
 } from '../lib/qada-view';
 import type { QadaPlan } from '../lib/types';
 
@@ -184,4 +186,12 @@ test('a plan that ends within a month counts its days', () => {
 
 test('typed digits show as 0 to 9', () => {
   assert.equal(latinDigits('\u0661\u06f2 3'), '12 3');
+});
+
+test('a manual entry left open does not bring old make-ups back', () => {
+  const from: DayItems = { qada: { fajr: 5, extra: 1 } };
+  const pages: DayItems = { ...from, quran: { pages: 3 } };
+  assert.deepEqual(manualPatch(pages, from), { quran: { pages: 3 } });
+  const extra: DayItems = { ...from, qada: { fajr: 5, extra: 4 } };
+  assert.deepEqual(manualPatch(extra, from), { qada: { extra: 4 } });
 });

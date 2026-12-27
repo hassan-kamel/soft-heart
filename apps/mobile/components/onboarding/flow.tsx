@@ -1,4 +1,3 @@
-import type { QadaAnswers } from '@good-heart/core';
 import { colors, radius, space } from '@good-heart/design-system';
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -15,6 +14,7 @@ import {
   progress,
   savesOnNext,
   startFlow,
+  type FlowFrom,
   toAnswers,
   type FlowKind,
   type FlowState,
@@ -60,7 +60,7 @@ export function OnboardingFlow({
 }: {
   kind: FlowKind;
   /** The answers to start from, when answering again. */
-  from?: QadaAnswers;
+  from?: FlowFrom;
   onDone: () => void;
   /** Back on the first question. Without it Android leaves the app. */
   onLeave?: () => void;

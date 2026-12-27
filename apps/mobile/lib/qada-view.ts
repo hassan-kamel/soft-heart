@@ -3,6 +3,7 @@ import {
   FARD_KEYS,
   isPrayed,
   planLength,
+  type DayItems,
   type FardStatus,
 } from '@good-heart/core';
 import { copy } from './copy';
@@ -95,4 +96,15 @@ export function readCount(text: string): number | null {
   if (!/^\d+$/.test(digits)) return null;
   const value = Number(digits);
   return value <= REMAINING_MAX ? value : null;
+}
+
+/**
+ * What manual entry saves. Its draft can be older than the make-ups logged on
+ * Today since, so it sends only the extra ones, and only when changed here.
+ */
+export function manualPatch(draft: DayItems, from: DayItems): DayItems {
+  const { qada, ...rest } = draft;
+  const extra = qada?.extra ?? 0;
+  if (extra === (from.qada?.extra ?? 0)) return rest;
+  return { ...rest, qada: { extra } };
 }

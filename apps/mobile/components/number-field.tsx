@@ -1,5 +1,5 @@
 import { colors, elevation, radius, space } from '@good-heart/design-system';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   StyleSheet,
   Text,
@@ -9,7 +9,7 @@ import {
 import { appFonts } from '../lib/fonts';
 import { haptic } from '../lib/haptics';
 import { isRtl, textStart } from '../lib/rtl';
-import { sliderPercent, sliderValue } from '../lib/slider';
+import { sliderPercent, sliderValue, touchMove } from '../lib/slider';
 import { PressableScale } from './motion';
 
 type CountProps = {
@@ -82,7 +82,10 @@ export function CountStepper({
   );
 }
 
-/** Drag or tap anywhere on the track. It fills from the reading side. */
+/**
+ * Slide or tap anywhere on the track. It fills from the reading side. A
+ * finger that starts here to scroll the page leaves the number as it was.
+ */
 function Slider({
   value,
   min,
@@ -91,7 +94,15 @@ function Slider({
   label,
 }: CountProps & { label: string }) {
   const [width, setWidth] = useState(0);
+  const from = useRef({ x: 0, y: 0 });
   const percent = sliderPercent(value, min, max);
+
+  function moved({ nativeEvent }: GestureResponderEvent) {
+    return touchMove(
+      nativeEvent.pageX - from.current.x,
+      nativeEvent.pageY - from.current.y,
+    );
+  }
 
   function follow(event: GestureResponderEvent) {
     const next = sliderValue({
@@ -114,8 +125,13 @@ function Slider({
     <View
       style={styles.slider}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      onStartShouldSetResponder={() => max > min}
-      onMoveShouldSetResponder={() => max > min}
+      onTouchStart={({ nativeEvent }) => {
+        from.current = { x: nativeEvent.pageX, y: nativeEvent.pageY };
+      }}
+      onTouchEnd={(e) => {
+        if (max > min && moved(e) === 'still') follow(e);
+      }}
+      onMoveShouldSetResponder={(e) => max > min && moved(e) === 'slide'}
       onResponderTerminationRequest={() => false}
       onResponderGrant={follow}
       onResponderMove={follow}

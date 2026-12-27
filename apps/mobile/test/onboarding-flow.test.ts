@@ -191,3 +191,9 @@ test('counts and lengths read naturally', () => {
   assert.equal(copy.planLengthText(1, 4), '1 year and 4 months');
   assert.equal(copy.planLengthText(0, 1), '1 month');
 });
+
+test('answering again starts from the pace already chosen', () => {
+  assert.equal(startFlow('again', { ...man, pace: 5 }).pace, 5);
+  assert.equal(startFlow('again', { ...man, pace: null }).pace, 1);
+  assert.equal(startFlow('new').pace, 1);
+});

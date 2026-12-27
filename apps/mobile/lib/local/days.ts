@@ -12,6 +12,7 @@ import {
   isValidCivilDate,
   localDateString,
   mergeDayItems,
+  qadaTotal,
   unflattenDayItems,
   type DayItemRow,
   type DayItems,
@@ -26,7 +27,7 @@ import type { SqlDb } from './db/types';
 import { newId } from './ids';
 import { readJourneyRow, refreshJourneyProgress } from './journey';
 import { readProfile, type ProfileState } from './profile';
-import { settleQadaPlan } from './qada-progress';
+import { dropQadaSurplus, settleQadaPlan } from './qada-progress';
 
 /** Runs inside the day write; its XP entries count outside the soft cap. */
 export type QuestHook = (
@@ -187,7 +188,7 @@ export async function sealPriorDays(ctx: LocalContext): Promise<number> {
   const profile = await readProfile(ctx);
   const today = todayKey(ctx, profile);
   const open = await ctx.db.all<{ id: string; date: string }>(
-    'SELECT id, date FROM days WHERE date < ? AND locked_at IS NULL',
+    'SELECT id, date FROM days WHERE date < ? AND locked_at IS NULL ORDER BY date',
     [today],
   );
   const now = ctx.now().toISOString();
@@ -201,6 +202,7 @@ export async function sealPriorDays(ctx: LocalContext): Promise<number> {
         'UPDATE days SET locked_at = ?, updated_at = ? WHERE id = ?',
         [now, now, day.id],
       );
+      await dropQadaSurplus(tx, day.date);
     });
   }
   await fillMissedDays(ctx, profile, today, now);
@@ -323,7 +325,8 @@ export async function patchDayItems(
     const day = await ensureDayRow(tx, ctx, profile, date);
     if (day.locked_at) throw dayLocked();
 
-    const merged = mergeDayItems(await readItems(tx, day.id), parsed.data);
+    const before = await readItems(tx, day.id);
+    const merged = mergeDayItems(before, parsed.data);
     const sctx = await scoreContext(tx, profile, date);
     const score = computeScore(merged, sctx);
     const prayerHistory = await prayerXpHistory(tx, date);
@@ -410,7 +413,12 @@ export async function patchDayItems(
       xpDelta: xpEarned,
       questsCompleted: questResult.completedKeys,
     };
-    if (await settleQadaPlan(tx, date)) result.qadaFinished = true;
+    // Finished by making prayers up, not by putting a mistaken "missed" right.
+    if (
+      (await settleQadaPlan(tx, date)) &&
+      qadaTotal(merged) > qadaTotal(before)
+    )
+      result.qadaFinished = true;
     if (sctx.exemptionActive === true) result.ownerExemption = 'إعفاء شرعي';
     return result;
   });
