@@ -123,3 +123,7 @@ xcodebuild -workspace "$WORKSPACE" -scheme "${WORKSPACE%.xcworkspace}" \
   -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO archive \
   -archivePath /tmp/soft-heart.xcarchive
 ```
+
+Apps built with Xcode 27 stop at launch on iOS 27 unless they open their window through a scene.
+`ios.enableSceneSupport` for `expo-build-properties` in `app.json` turns that on. Expo 58 does it
+by itself, so the setting and the package can go after that upgrade.
