@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LocalError } from '../../lib/local/context';
+import { syncBadges } from '../../lib/local/badges';
 import {
   getDay,
   getToday,
@@ -68,6 +69,42 @@ test('a prayed fard earns XP and raises the journey total', async () => {
   });
   assert.ok(res.xpDelta > 0);
   assert.equal((await getJourney(ctx))?.totalXp, res.xpDelta);
+});
+
+test('a new level is announced by the save that reached it, once', async () => {
+  for (const hooks of [{}, { badges: syncBadges }]) {
+    const ctx = await makeCtx();
+    const announced: { from: number; to: number }[] = [];
+    let level = 1;
+    for (const fard of [
+      { fajr: 'jamaah' },
+      { dhuhr: 'alone' },
+      { asr: 'jamaah' },
+      { maghrib: 'jamaah' },
+      { isha: 'alone' },
+    ] as const) {
+      const res = await patchDayItems(ctx, '2026-12-04', { fard }, hooks);
+      const now = (await getJourney(ctx))!.level;
+      assert.deepEqual(
+        res.levelUp,
+        now > level ? { from: level, to: now } : undefined,
+      );
+      if (res.levelUp) announced.push(res.levelUp);
+      level = now;
+    }
+    assert.deepEqual(announced, [{ from: 1, to: 2 }]);
+  }
+});
+
+test('correcting a prayer does not announce the same level again', async () => {
+  const ctx = await makeCtx();
+  const save = (asr: 'jamaah' | 'missed') =>
+    patchDayItems(ctx, '2026-12-04', {
+      fard: { fajr: 'jamaah', dhuhr: 'alone', asr },
+    });
+  assert.deepEqual((await save('jamaah')).levelUp, { from: 1, to: 2 });
+  assert.equal((await save('missed')).levelUp, undefined);
+  assert.equal((await save('jamaah')).levelUp, undefined);
 });
 
 test('patch to a past day throws day_locked (423)', async () => {
