@@ -1,5 +1,6 @@
 import { colors, space, typeScale } from '@good-heart/design-system';
-import type { FardStatus } from '@good-heart/core';
+import { QADA_COUNT_MAX, type FardStatus } from '@good-heart/core';
+import { useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -12,8 +13,12 @@ import { copy, fardStatusLabels } from '../lib/copy';
 import { fardOptions, type PrayerView } from '../lib/day-model';
 import { appFonts } from '../lib/fonts';
 import { formatPoints } from '../lib/format';
+import { qadaButton } from '../lib/qada-view';
+import type { QadaPlan } from '../lib/types';
 import { Icon } from './icons';
 import { FloatUp, PressableScale, enter, exit, popIn } from './motion';
+import { QadaButton, QadaEditor } from './qada/qada-button';
+import { useSavedCount } from './qada/use-saved-count';
 import { Card, Chip, GhostButton, Meta, Segmented } from './ui';
 import { textStart } from '../lib/rtl';
 
@@ -26,6 +31,9 @@ export function PrayerCard({
   onEdit,
   busy,
   locked,
+  plan,
+  madeUp,
+  onSaveMadeUp,
 }: {
   prayer: PrayerView;
   open: boolean;
@@ -34,90 +42,134 @@ export function PrayerCard({
   onEdit: () => void;
   busy: boolean;
   locked: boolean;
+  plan: QadaPlan | null | undefined;
+  /** Make-ups logged with this prayer. */
+  madeUp: number;
+  onSaveMadeUp: (count: number) => Promise<unknown>;
 }) {
+  const [count, setCount] = useSavedCount(madeUp, onSaveMadeUp);
+  const [editing, setEditing] = useState(false);
+  const makeUps = qadaButton({ plan, status: prayer.status, count, locked });
   const { status } = prayer;
   const missed = status === 'missed' || status === 'qada';
   const extrasDone = prayer.extras.filter((e) => e.done).length;
   // A count, not names: names truncated mid-word on small phones.
-  const line = status
-    ? extrasDone > 0
-      ? `${fardStatusLabels[status]} · ${copy.extrasDone(extrasDone)}`
-      : fardStatusLabels[status]
-    : copy.notLoggedYet;
+  const line = status ? fardStatusLabels[status] : copy.notLoggedYet;
+  const extrasLine = extrasDone > 0 ? copy.extrasDone(extrasDone) : null;
+  const points = status ? formatPoints(prayer.totalPoints) : null;
   const gained = status && prayer.totalPoints > 0 ? prayer.totalPoints : null;
 
   return (
     <Card style={styles.card}>
-      <PressableScale
-        accessibilityRole="button"
-        accessibilityLabel={`${prayer.name}${copy.comma}${line}`}
-        accessibilityState={{ expanded: open }}
-        aria-expanded={open}
-        onPress={onToggle}
-        to={0.985}
-        style={styles.row}
-      >
-        <View
-          style={[
-            styles.dot,
-            !status && styles.dotPending,
-            missed && styles.dotNeg,
-          ]}
+      <View style={styles.row}>
+        <PressableScale
+          accessibilityRole="button"
+          accessibilityLabel={[prayer.name, line, points, extrasLine]
+            .filter(Boolean)
+            .join(copy.comma)}
+          accessibilityState={{ expanded: open }}
+          aria-expanded={open}
+          onPress={onToggle}
+          to={0.985}
+          style={styles.main}
         >
-          <Animated.View
-            key={status ?? 'none'}
-            {...(status ? enter(popIn) : {})}
+          <View
+            style={[
+              styles.dot,
+              !status && styles.dotPending,
+              missed && styles.dotNeg,
+            ]}
           >
-            <Icon
-              name={!status ? 'clock' : missed ? 'x' : 'check'}
-              size={18}
-              color={
-                !status
-                  ? colors.muted
-                  : missed
-                    ? colors.negative
-                    : colors.accent
-              }
-              strokeWidth={2.2}
-            />
-          </Animated.View>
-        </View>
-        <View style={styles.text}>
-          <Text style={styles.name}>{prayer.name}</Text>
-          <Text style={styles.time} numberOfLines={1}>
-            {line}
-          </Text>
-        </View>
-        {busy ? (
-          <ActivityIndicator color={colors.accent} size="small" />
-        ) : status ? (
-          <View>
-            <Chip tone={prayer.totalPoints < 0 ? 'negative' : 'positive'}>
-              {formatPoints(prayer.totalPoints)}
-            </Chip>
+            <Animated.View
+              key={status ?? 'none'}
+              {...(status ? enter(popIn) : {})}
+            >
+              <Icon
+                name={!status ? 'clock' : missed ? 'x' : 'check'}
+                size={18}
+                color={
+                  !status
+                    ? colors.muted
+                    : missed
+                      ? colors.negative
+                      : colors.accent
+                }
+                strokeWidth={2.2}
+              />
+            </Animated.View>
+          </View>
+          <View style={styles.text}>
+            <Text style={styles.name}>{prayer.name}</Text>
+            <Text style={styles.time} numberOfLines={1}>
+              {line}
+              {points ? (
+                <>
+                  {' · '}
+                  <Text
+                    style={[
+                      styles.points,
+                      prayer.totalPoints < 0 && styles.pointsNeg,
+                    ]}
+                  >
+                    {points}
+                  </Text>
+                </>
+              ) : null}
+              {extrasLine ? ` · ${extrasLine}` : null}
+            </Text>
             <FloatUp
               text={formatPoints(gained ?? 0)}
               trigger={gained}
               style={styles.float}
             />
           </View>
-        ) : null}
-        <Animated.View
-          style={{
-            transform: [{ rotate: open ? '180deg' : '0deg' }],
-            transitionDuration: 180,
-            transitionProperty: 'transform',
-            transitionTimingFunction: 'ease-out',
-          }}
-        >
-          <Icon
-            name="chevronDown"
-            size={18}
-            color={colors.muted}
-            strokeWidth={2}
+        </PressableScale>
+        {busy ? (
+          <ActivityIndicator color={colors.accent} size="small" />
+        ) : makeUps.kind !== 'hidden' ? (
+          <QadaButton
+            state={makeUps}
+            prayer={prayer.name}
+            open={editing}
+            onLog={setCount}
+            onToggle={() => setEditing(!editing)}
           />
-        </Animated.View>
-      </PressableScale>
+        ) : null}
+        <Pressable
+          onPress={onToggle}
+          style={styles.chevron}
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+        >
+          <Animated.View
+            style={{
+              transform: [{ rotate: open ? '180deg' : '0deg' }],
+              transitionDuration: 180,
+              transitionProperty: 'transform',
+              transitionTimingFunction: 'ease-out',
+            }}
+          >
+            <Icon
+              name="chevronDown"
+              size={18}
+              color={colors.muted}
+              strokeWidth={2}
+            />
+          </Animated.View>
+        </Pressable>
+      </View>
+
+      {editing && makeUps.kind === 'logged' ? (
+        <QadaEditor
+          prayer={prayer.name}
+          value={count}
+          max={QADA_COUNT_MAX}
+          onChange={(next) => {
+            if (next === 0) setEditing(false);
+            setCount(next);
+          }}
+        />
+      ) : null}
 
       {open ? (
         <Animated.View
@@ -184,11 +236,26 @@ const styles = StyleSheet.create({
   row: {
     alignItems: 'center',
     flexDirection: 'row',
+    gap: space.xs,
+    paddingEnd: space.xs,
+  },
+  main: {
+    alignItems: 'center',
+    flex: 1,
+    flexDirection: 'row',
     gap: space.md,
     minHeight: 44,
-    paddingHorizontal: space.lg,
+    paddingStart: space.lg,
     paddingVertical: 14,
   },
+  chevron: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    width: 40,
+  },
+  points: { color: colors.accent, fontFamily: appFonts.uiBold },
+  pointsNeg: { color: colors.negative },
   dot: {
     alignItems: 'center',
     backgroundColor: colors.accentSoft,

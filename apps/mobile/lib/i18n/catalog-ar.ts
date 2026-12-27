@@ -832,6 +832,33 @@ export const catalogAr = {
     less: 'أقل',
     more: 'أكثر',
     about: 'تقريبًا',
+    title: 'خطة القضاء',
+    add: (n: number) => (n === 1 || n > 10 ? `+${n} فائتة` : `+${n} فوائت`),
+    logWith: (n: number, prayer: string) => {
+      const count =
+        n === 1
+          ? 'فائتة واحدة'
+          : n === 2
+            ? 'فائتتين'
+            : `${n} ${n <= 10 ? 'فوائت' : 'فائتة'}`;
+      return `قضيت ${count} مع ${prayer}`;
+    },
+    edit: 'تعديل',
+    howManyWith: (prayer: string) => `كم قضيت مع ${prayer}؟`,
+    today: (done: number, target: number) => `${done} من ${target} اليوم`,
+    leftToday: (n: number) => `بقي ${n}`,
+    doneToday: 'أتممت خطة اليوم',
+    beyondToday: (n: number) => `زيادة ${n} تقرّب التاريخ`,
+    remaining: 'الباقي',
+    prayersUnit: (n: number) =>
+      n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة',
+    finishes: (w: boolean) => (w ? 'تنتهين بإذن الله' : 'تنتهي بإذن الله'),
+    extra: 'فوائت إضافية',
+    extraHint: 'في غير وقت الصلاة',
+    finishedTitle: 'أتممت ما فاتك',
+    celebrateBody: (shown: string, n: number) =>
+      `${shown} ${n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة'} قضيتها بفضل الله. تقبّل الله منك، وثبّتك على الصلاة.`,
+    celebrateCta: 'الحمد لله',
   },
 } as const;
 

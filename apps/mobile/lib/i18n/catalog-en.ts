@@ -805,6 +805,25 @@ export const catalogEn = {
     less: 'Less',
     more: 'More',
     about: 'Roughly',
+    title: 'Make-up plan',
+    add: (n: number) => (n === 1 ? '+1 make-up' : `+${n} make-ups`),
+    logWith: (n: number, prayer: string) =>
+      `${n === 1 ? '1 make-up' : `${n} make-ups`} prayed with ${prayer}`,
+    edit: 'Edit',
+    howManyWith: (prayer: string) => `How many with ${prayer}?`,
+    today: (done: number, target: number) => `${done} of ${target} today`,
+    leftToday: (n: number) => `${n} to go`,
+    doneToday: 'Today’s plan is done',
+    beyondToday: (n: number) => `${n} extra, a closer date`,
+    remaining: 'Left',
+    prayersUnit: (n: number) => (n === 1 ? 'prayer' : 'prayers'),
+    finishes: () => 'You finish, God willing',
+    extra: 'Extra make-ups',
+    extraHint: 'Outside the prayer times',
+    finishedTitle: 'You made them all up',
+    celebrateBody: (shown: string, n: number) =>
+      `${shown} ${n === 1 ? 'prayer' : 'prayers'} made up by the grace of Allah. May Allah accept them from you and keep you firm in prayer.`,
+    celebrateCta: 'Alhamdulillah',
   },
 } as const satisfies CopyCatalog;
 
