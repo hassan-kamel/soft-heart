@@ -16,6 +16,8 @@ export {
   EXCUSE_KINDS,
   dayItemsSchema,
   fardScorePoints,
+  qadaKey,
+  qadaPrayer,
   qadaTotal,
   plannedActScore,
   displayPercent,
@@ -25,6 +27,7 @@ export {
   type SunnahKey,
   type MiscAdhkarKey,
   type QadaKey,
+  type QadaSlot,
   type QuranTierPages,
   type ExcuseKind,
   type ScoreCtx,
@@ -309,3 +312,15 @@ export {
   type Gender,
   type QadaAnswers,
 } from './qada/plan.js';
+export {
+  correctionsFor,
+  mostLeft,
+  numbersByPrayer,
+  perPrayer,
+  splitEvenly,
+  spreadTotal,
+  standsOut,
+  type PerPrayer,
+  type PrayerNumbers,
+  type QadaTally,
+} from './qada/by-prayer.js';

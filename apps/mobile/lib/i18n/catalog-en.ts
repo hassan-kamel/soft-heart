@@ -239,8 +239,6 @@ export const catalogEn = {
   fastingHint: 'Voluntary fasting today',
   qadaSection: 'Make-up prayers',
   qadaHint: 'Missed prayers you made up outside prayer times',
-  addQada: 'Add a make-up prayer',
-  removeQada: 'Remove a make-up prayer',
   miscSection: 'Various adhkar',
   perItem: '+1 per item',
   manualNote:
@@ -813,10 +811,16 @@ export const catalogEn = {
     about: 'Roughly',
     title: 'Make-up plan',
     add: (n: number) => (n === 1 ? '+1 make-up' : `+${n} make-ups`),
+    addOther: (n: number, prayer: string) => `+${n} ${prayer}`,
+    loggedOther: (n: number, prayer: string) => `${n} ${prayer}`,
     logWith: (n: number, prayer: string) =>
       `${n === 1 ? '1 make-up' : `${n} make-ups`} prayed with ${prayer}`,
+    logOtherWith: (n: number, other: string, prayer: string) =>
+      `${n === 1 ? '1 make-up' : `${n} make-ups`} of ${other} prayed with ${prayer}`,
     edit: 'Edit',
     howManyWith: (prayer: string) => `How many with ${prayer}?`,
+    howManyOther: (other: string, prayer: string) =>
+      `How many of ${other} with ${prayer}?`,
     today: (done: number, target: number) => `${done} of ${target} today`,
     leftToday: (n: number) => `${n} to go`,
     doneToday: 'Today’s plan is done',
@@ -826,6 +830,14 @@ export const catalogEn = {
     finishes: () => 'You finish, God willing',
     extra: 'Extra make-ups',
     extraHint: 'Outside the prayer times',
+    addExtra: 'Add',
+    whichPrayer: 'Which prayer did you make up?',
+    unassigned: 'Not specified',
+    mostLeft: 'Most left',
+    totalLeft: 'Total',
+    allMade: 'All made up',
+    madeOf: (made: string, all: string) => `${made} of ${all} made up`,
+    leftOf: (shown: string) => `${shown} left`,
     finishedTitle: 'You made them all up',
     celebrateBody: (shown: string, n: number) =>
       `${shown} ${n === 1 ? 'prayer' : 'prayers'} made up by the grace of Allah. May Allah accept them from you and keep you firm in prayer.`,

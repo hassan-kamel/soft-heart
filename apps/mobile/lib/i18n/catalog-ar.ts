@@ -1,5 +1,12 @@
 import type { FardKey, FardStatus } from '@good-heart/core';
 
+/** A count of make-ups after «قضيت». */
+function makeUpsAr(n: number): string {
+  if (n === 1) return 'فائتة واحدة';
+  if (n === 2) return 'فائتتين';
+  return `${n} ${n <= 10 ? 'فوائت' : 'فائتة'}`;
+}
+
 /**
  * Arabic interface copy. Follows `handoff/qalb-saleem-design/README.md`:
  * the product is «قلب سليم», touch entry is «يدوي», the scorecard is
@@ -240,8 +247,6 @@ export const catalogAr = {
   fastingHint: 'صيام التطوع اليوم',
   qadaSection: 'قضاء الفوائت',
   qadaHint: 'صلوات فائتة قضيتها في غير وقت الصلاة',
-  addQada: 'أضف صلاة مقضية',
-  removeQada: 'أنقص صلاة مقضية',
   miscSection: 'أذكار متنوعة',
   perItem: '+1 لكل عنصر',
   manualNote:
@@ -838,17 +843,15 @@ export const catalogAr = {
     about: 'تقريبًا',
     title: 'خطة القضاء',
     add: (n: number) => (n === 1 || n > 10 ? `+${n} فائتة` : `+${n} فوائت`),
-    logWith: (n: number, prayer: string) => {
-      const count =
-        n === 1
-          ? 'فائتة واحدة'
-          : n === 2
-            ? 'فائتتين'
-            : `${n} ${n <= 10 ? 'فوائت' : 'فائتة'}`;
-      return `قضيت ${count} مع ${prayer}`;
-    },
+    addOther: (n: number, prayer: string) => `+${n} ${prayer}`,
+    loggedOther: (n: number, prayer: string) => `${n} ${prayer}`,
+    logWith: (n: number, prayer: string) => `قضيت ${makeUpsAr(n)} مع ${prayer}`,
+    logOtherWith: (n: number, other: string, prayer: string) =>
+      `قضيت ${makeUpsAr(n)} من ${other} مع ${prayer}`,
     edit: 'تعديل',
     howManyWith: (prayer: string) => `كم قضيت مع ${prayer}؟`,
+    howManyOther: (other: string, prayer: string) =>
+      `كم قضيت من ${other} مع ${prayer}؟`,
     today: (done: number, target: number) => `${done} من ${target} اليوم`,
     leftToday: (n: number) => `بقي ${n}`,
     doneToday: 'أتممت خطة اليوم',
@@ -859,6 +862,14 @@ export const catalogAr = {
     finishes: (w: boolean) => (w ? 'تنتهين بإذن الله' : 'تنتهي بإذن الله'),
     extra: 'فوائت إضافية',
     extraHint: 'في غير وقت الصلاة',
+    addExtra: 'إضافة',
+    whichPrayer: 'أي صلاة قضيت؟',
+    unassigned: 'بلا تحديد',
+    mostLeft: 'الأكثر',
+    totalLeft: 'المجموع',
+    allMade: 'أتممتها',
+    madeOf: (made: string, all: string) => `قضيت ${made} من ${all}`,
+    leftOf: (shown: string) => `الباقي ${shown}`,
     finishedTitle: 'أتممت ما فاتك',
     celebrateBody: (shown: string, n: number) =>
       `${shown} ${n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة'} قضيتها بفضل الله. تقبّل الله منك، وثبّتك على الصلاة.`,

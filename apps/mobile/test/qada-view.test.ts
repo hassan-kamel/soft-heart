@@ -1,12 +1,31 @@
 import type { DayItems } from '@good-heart/core';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DayItems, FardStatus } from '@good-heart/core';
+import {
+  FARD_KEYS,
+  mergeDayItems,
+  perPrayer,
+  qadaTotal,
+  type DayItems,
+  type FardKey,
+  type FardStatus,
+  type PerPrayer,
+} from '@good-heart/core';
+import { catalogAr } from '../lib/i18n/catalog-ar';
 import { setLocale } from '../lib/i18n/locale-store';
 import { createLatestSave } from '../lib/latest-save';
 import {
+  cardPatch,
+  extraRows,
+  extrasTotal,
   latinDigits,
+  leftText,
   lengthText,
+  madeUpWith,
+  openCorrection,
+  readCorrection,
+  typePrayer,
+  typeTotal,
   profileQadaEntry,
   qadaButton,
   qadaCardKind,
@@ -16,6 +35,25 @@ import {
   manualPatch,
 } from '../lib/qada-view';
 import type { QadaPlan } from '../lib/types';
+
+/** Five numbers in the order of the day. */
+const of = (...n: [number, number, number, number, number]): PerPrayer =>
+  perPrayer((key) => n[FARD_KEYS.indexOf(key)]!);
+
+const allLeft = (left: PerPrayer): QadaPlan['byPrayer'] => {
+  const numbers = (key: FardKey) => ({
+    owed: left[key],
+    madeUp: 0,
+    left: left[key],
+  });
+  return {
+    fajr: numbers('fajr'),
+    dhuhr: numbers('dhuhr'),
+    asr: numbers('asr'),
+    maghrib: numbers('maghrib'),
+    isha: numbers('isha'),
+  };
+};
 
 const plan: QadaPlan = {
   gender: 'man',
@@ -32,28 +70,45 @@ const plan: QadaPlan = {
   madeUpToday: 0,
   missed: 0,
   remaining: 12_045,
+  byPrayer: allLeft(of(2409, 2409, 2409, 2409, 2409)),
   finish: { days: 482, date: '2028-04-22' },
 };
 
+/** The plan with these numbers left. */
+const planLeft = (left: PerPrayer): QadaPlan => ({
+  ...plan,
+  remaining: Object.values(left).reduce((sum, n) => sum + n, 0),
+  byPrayer: allLeft(left),
+});
+
 function button(p: {
+  slot?: FardKey;
   status?: FardStatus | null;
   count?: number;
-  remaining?: number;
+  left?: PerPrayer;
   locked?: boolean;
   plan?: QadaPlan | null;
 }) {
-  const { status = 'jamaah', count = 0, remaining = 100, locked = false } = p;
+  const { slot = 'fajr', status = 'jamaah', count = 0, locked = false } = p;
   return qadaButton({
-    plan: p.plan === undefined ? { ...plan, remaining } : p.plan,
+    plan:
+      p.plan === undefined
+        ? planLeft(p.left ?? of(20, 20, 20, 20, 20))
+        : p.plan,
+    slot,
     status,
-    count,
+    made: { prayer: slot, count },
     locked,
   });
 }
 
 test('offered only on a prayed prayer', () => {
   for (const status of ['jamaah', 'alone', 'qada'] as const)
-    assert.deepEqual(button({ status }), { kind: 'offer', add: 5 });
+    assert.deepEqual(button({ status }), {
+      kind: 'offer',
+      prayer: 'fajr',
+      count: 5,
+    });
   for (const status of [null, 'missed'] as const)
     assert.deepEqual(button({ status }), { kind: 'hidden' });
 });
@@ -63,12 +118,13 @@ test('hidden without a plan, on a closed day, and when nothing is left', () => {
   assert.deepEqual(button({ plan: null }), hidden);
   assert.deepEqual(button({ plan: { ...plan, pace: null } }), hidden);
   assert.deepEqual(button({ locked: true }), hidden);
-  assert.deepEqual(button({ remaining: 0 }), hidden);
+  assert.deepEqual(button({ left: of(0, 0, 0, 0, 0) }), hidden);
 });
 
 test('what was logged stays visible and editable after the last one', () => {
-  assert.deepEqual(button({ remaining: 0, count: 5 }), {
+  assert.deepEqual(button({ left: of(0, 0, 0, 0, 0), count: 5 }), {
     kind: 'logged',
+    prayer: 'fajr',
     count: 5,
   });
 });
@@ -76,12 +132,63 @@ test('what was logged stays visible and editable after the last one', () => {
 test('make-ups stay editable when the prayer is changed to missed', () => {
   assert.deepEqual(button({ status: 'missed', count: 5 }), {
     kind: 'logged',
+    prayer: 'fajr',
     count: 5,
   });
 });
 
-test('the last tap never offers more than is left', () => {
-  assert.deepEqual(button({ remaining: 3 }), { kind: 'offer', add: 3 });
+test('a finished prayer offers the one with the most left', () => {
+  const left = of(0, 0, 40, 60, 60);
+  assert.deepEqual(button({ slot: 'asr', left }), {
+    kind: 'offer',
+    prayer: 'asr',
+    count: 5,
+  });
+  assert.deepEqual(button({ slot: 'fajr', left }), {
+    kind: 'offer',
+    prayer: 'maghrib',
+    count: 5,
+  });
+});
+
+test('never offers more than that prayer has left', () => {
+  const left = of(0, 2, 0, 0, 0);
+  for (const slot of ['dhuhr', 'isha'] as const)
+    assert.deepEqual(button({ slot, left }), {
+      kind: 'offer',
+      prayer: 'dhuhr',
+      count: 2,
+    });
+});
+
+test('a card holds one prayer', () => {
+  const patch = cardPatch('dhuhr', { prayer: 'asr', count: 3 });
+  const merged = mergeDayItems(
+    { qada: { 'dhuhr.fajr': 5, fajr: 2, 'extra.isha': 1 } },
+    { qada: patch },
+  );
+  assert.deepEqual(madeUpWith(merged.qada, 'dhuhr'), {
+    prayer: 'asr',
+    count: 3,
+  });
+  assert.equal(qadaTotal(merged), 6);
+});
+
+test('a card with no make-ups holds none, for its own prayer', () => {
+  assert.deepEqual(madeUpWith({ fajr: 2, 'dhuhr.asr': 0 }, 'dhuhr'), {
+    prayer: 'dhuhr',
+    count: 0,
+  });
+});
+
+test('the words name another prayer only when it is another', () => {
+  const { qada } = catalogAr;
+  assert.equal(qada.addOther(3, 'الفجر'), '+3 الفجر');
+  assert.equal(
+    qada.logOtherWith(3, 'الفجر', 'الظهر'),
+    'قضيت 3 فوائت من الفجر مع الظهر',
+  );
+  assert.equal(qada.logWith(2, 'الظهر'), 'قضيت فائتتين مع الظهر');
 });
 
 test('the card shows the finish on its day, then goes away', () => {
@@ -194,4 +301,57 @@ test('a manual entry left open does not bring old make-ups back', () => {
   assert.deepEqual(manualPatch(pages, from), { quran: { pages: 3 } });
   const extra: DayItems = { ...from, qada: { fajr: 5, extra: 4 } };
   assert.deepEqual(manualPatch(extra, from), { qada: { extra: 4 } });
+});
+
+test('extras are one row for each prayer', () => {
+  const rows = extraRows({ fajr: 5, 'extra.isha': 2 }, undefined);
+  assert.deepEqual(
+    rows.map((r) => r.key),
+    ['extra.fajr', 'extra.dhuhr', 'extra.asr', 'extra.maghrib', 'extra.isha'],
+  );
+  assert.equal(rows[4]?.count, 2);
+});
+
+test('an extra without a prayer keeps its row', () => {
+  // Still there at 0, so the row does not vanish under the finger.
+  const rows = extraRows({ extra: 0 }, { extra: 4 });
+  assert.deepEqual(rows[0], { key: 'extra', prayer: null, count: 0 });
+  assert.equal(rows.length, 6);
+  assert.equal(extrasTotal({ fajr: 5, extra: 4, 'extra.asr': 1 }), 5);
+});
+
+test('manual entry sends only the extras changed there', () => {
+  const from: DayItems = { qada: { fajr: 5, 'extra.asr': 1 } };
+  const draft: DayItems = { qada: { ...from.qada, 'extra.isha': 2 } };
+  assert.deepEqual(manualPatch(draft, from), { qada: { 'extra.isha': 2 } });
+  const undone: DayItems = { qada: { ...from.qada, 'extra.asr': 0 } };
+  assert.deepEqual(manualPatch(undone, from), { qada: { 'extra.asr': 0 } });
+});
+
+const opened = openCorrection(of(100, 100, 100, 100, 100));
+
+test('typing a total digit by digit', () => {
+  const c = ['5', '50', '505'].reduce(typeTotal, opened);
+  assert.deepEqual(readCorrection(c), of(101, 101, 101, 101, 101));
+});
+
+test('typing one prayer moves the total', () => {
+  const c = typePrayer(opened, 'fajr', '250');
+  assert.equal(c.total, '650');
+  // A new total now starts from the number just typed.
+  assert.equal(readCorrection(typeTotal(c, '645'))?.fajr, 249);
+});
+
+test('a correction that cannot be read is not saved', () => {
+  const cleared = typePrayer(opened, 'asr', '');
+  assert.equal(cleared.total, '');
+  assert.equal(readCorrection(cleared), null);
+  assert.equal(readCorrection(typeTotal(opened, '200001')), null);
+  assert.equal(readCorrection(typePrayer(opened, 'asr', '200000')), null);
+  assert.equal(readCorrection(typeTotal(opened, '\u0660'))?.isha, 0);
+});
+
+test('a prayer says what is left, or that it is all made up', () => {
+  assert.equal(leftText(2349), 'الباقي 2,349');
+  assert.equal(leftText(0), 'أتممتها');
 });

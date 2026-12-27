@@ -1,8 +1,9 @@
 import { SCHEMA_V1 } from './schema-v1';
 import { SCHEMA_V2 } from './schema-v2';
+import { SCHEMA_V3 } from './schema-v3';
 import type { SqlDb } from './types';
 
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type V1TableName =
   | 'profile'
@@ -64,6 +65,12 @@ export async function migrate(db: SqlDb): Promise<void> {
     await db.transaction(async (tx) => {
       await tx.exec(SCHEMA_V2);
       await tx.exec('PRAGMA user_version = 2');
+    });
+  }
+  if (current < 3) {
+    await db.transaction(async (tx) => {
+      await tx.exec(SCHEMA_V3);
+      await tx.exec('PRAGMA user_version = 3');
     });
   }
 }

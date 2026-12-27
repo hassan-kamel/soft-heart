@@ -1,4 +1,4 @@
-import type { DayItems, QadaAnswers } from '@good-heart/core';
+import type { DayItems, PerPrayer, QadaAnswers } from '@good-heart/core';
 import {
   openSafFolder,
   readFolderState,
@@ -34,7 +34,7 @@ import {
   type ProfilePatch,
 } from './profile';
 import {
-  correctQadaRemaining as correct,
+  correctQada as correct,
   getQadaPlan,
   saveQadaAnswers as saveAnswers,
   setQadaPace as setPace,
@@ -92,8 +92,8 @@ export const saveQadaAnswers = async (
   pace: number | null,
 ) => saveAnswers(await local(), answers, pace);
 export const setQadaPace = async (pace: number) => setPace(await local(), pace);
-export const correctQadaRemaining = async (remaining: number) =>
-  correct(await local(), remaining);
+export const correctQada = async (left: PerPrayer) =>
+  correct(await local(), left);
 export const fetchJourney = async () => getJourney(await local());
 export const fetchStreaks = async () => getStreaks(await local());
 export const fetchQuests = async () => getQuests(await local());

@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { celebrationsHeld, onHoldChange } from '../lib/celebration-hold';
 import { insertNext } from '../lib/celebration-queue';
 import { copy } from '../lib/copy';
 import { groupedNumber } from '../lib/format';
@@ -22,6 +23,7 @@ const QADA_CELEBRATED_KEY = 'goodheart.qada-celebrated.v1';
 export function RewardHost() {
   const { lastSave, streaks, journey, day, plan } = useDay();
   const [queue, setQueue] = useState<CelebrationContent[]>([]);
+  const held = useSyncExternalStore(onHoldChange, celebrationsHeld);
   const saved = useRef(false);
   const stage = useRef('');
   stage.current = journey ? copy.journeyStages[journey.stageId] : '';
@@ -130,7 +132,7 @@ export function RewardHost() {
 
   return (
     <Celebration
-      content={queue[0] ?? null}
+      content={held ? null : (queue[0] ?? null)}
       onClose={() => setQueue((q) => q.slice(1))}
     />
   );

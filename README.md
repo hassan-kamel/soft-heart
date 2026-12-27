@@ -13,7 +13,8 @@ keep.
 
 - A new install opens on a few short questions, then Today. Tap each prayer once you've prayed it.
 - Prayers missed in the past get a plan: how many to make up with each prayer, and the day you
-  finish in Hijri and Gregorian dates. One tap logs a make-up.
+  finish in Hijri and Gregorian dates. One tap logs a make-up, and the plan shows what is left of
+  each of the five prayers.
 - The five-prayers streak grows on every day all five are prayed: in congregation, alone or
   late. Only a missed prayer breaks it.
 - Log prayers by hand, with sunnah, Quran and adhkar on the same day.

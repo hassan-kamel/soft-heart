@@ -36,7 +36,7 @@ test('migrate is idempotent', async () => {
   await migrate(db);
   const row = await db.get<{ user_version: number }>('PRAGMA user_version');
   assert.equal(row?.user_version, SCHEMA_VERSION);
-  assert.equal(SCHEMA_VERSION, 2);
+  assert.equal(SCHEMA_VERSION, 3);
 });
 
 test('transaction rolls back on throw', async () => {

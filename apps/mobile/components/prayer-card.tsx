@@ -13,12 +13,12 @@ import { copy, fardStatusLabels } from '../lib/copy';
 import { fardOptions, type PrayerView } from '../lib/day-model';
 import { appFonts } from '../lib/fonts';
 import { formatPoints } from '../lib/format';
-import { qadaButton } from '../lib/qada-view';
+import { qadaButton, type MadeUp } from '../lib/qada-view';
 import type { QadaPlan } from '../lib/types';
 import { Icon } from './icons';
 import { FloatUp, PressableScale, enter, exit, popIn } from './motion';
 import { QadaButton, QadaEditor } from './qada/qada-button';
-import { useSavedCount } from './qada/use-saved-count';
+import { useSavedValue } from './qada/use-saved-value';
 import { Card, Chip, GhostButton, Meta, Segmented } from './ui';
 import { textStart } from '../lib/rtl';
 
@@ -44,12 +44,18 @@ export function PrayerCard({
   locked: boolean;
   plan: QadaPlan | null | undefined;
   /** Make-ups logged with this prayer. */
-  madeUp: number;
-  onSaveMadeUp: (count: number) => Promise<unknown>;
+  madeUp: MadeUp;
+  onSaveMadeUp: (made: MadeUp) => Promise<unknown>;
 }) {
-  const [count, setCount] = useSavedCount(madeUp, onSaveMadeUp);
+  const [made, setMade] = useSavedValue(madeUp, onSaveMadeUp);
   const [editing, setEditing] = useState(false);
-  const makeUps = qadaButton({ plan, status: prayer.status, count, locked });
+  const makeUps = qadaButton({
+    plan,
+    slot: prayer.key,
+    status: prayer.status,
+    made,
+    locked,
+  });
   const { status } = prayer;
   const missed = status === 'missed' || status === 'qada';
   const extrasDone = prayer.extras.filter((e) => e.done).length;
@@ -129,9 +135,9 @@ export function PrayerCard({
         ) : makeUps.kind !== 'hidden' ? (
           <QadaButton
             state={makeUps}
-            prayer={prayer.name}
+            slot={prayer.key}
             open={editing}
-            onLog={setCount}
+            onLog={setMade}
             onToggle={() => setEditing(!editing)}
           />
         ) : null}
@@ -161,12 +167,12 @@ export function PrayerCard({
 
       {editing && makeUps.kind === 'logged' ? (
         <QadaEditor
-          prayer={prayer.name}
-          value={count}
+          slot={prayer.key}
+          made={made}
           max={QADA_COUNT_MAX}
           onChange={(next) => {
-            if (next === 0) setEditing(false);
-            setCount(next);
+            if (next.count === 0) setEditing(false);
+            setMade(next);
           }}
         />
       ) : null}

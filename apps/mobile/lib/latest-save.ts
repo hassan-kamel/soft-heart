@@ -1,12 +1,12 @@
 /**
- * Saves a number that is tapped faster than it can be stored: one save at a
- * time, and only the newest number next. Resolves when nothing is waiting:
+ * Saves a value that is tapped faster than it can be stored: one save at a
+ * time, and only the newest one next. Resolves when nothing is waiting:
  * true when stored, false when a save failed.
  */
-export function createLatestSave(
-  save: (value: number) => Promise<unknown>,
-): (value: number) => Promise<boolean> {
-  let waiting: { value: number } | null = null;
+export function createLatestSave<T>(
+  save: (value: T) => Promise<unknown>,
+): (value: T) => Promise<boolean> {
+  let waiting: { value: T } | null = null;
   let running: Promise<boolean> | null = null;
 
   async function run(): Promise<boolean> {
