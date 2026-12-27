@@ -21,6 +21,10 @@ import {
   latinDigits,
   lengthText,
   madeUpWith,
+  openCorrection,
+  readCorrection,
+  typePrayer,
+  typeTotal,
   profileQadaEntry,
   qadaButton,
   qadaCardKind,
@@ -321,4 +325,27 @@ test('manual entry sends only the extras changed there', () => {
   assert.deepEqual(manualPatch(draft, from), { qada: { 'extra.isha': 2 } });
   const undone: DayItems = { qada: { ...from.qada, 'extra.asr': 0 } };
   assert.deepEqual(manualPatch(undone, from), { qada: { 'extra.asr': 0 } });
+});
+
+const opened = openCorrection(of(100, 100, 100, 100, 100));
+
+test('typing a total digit by digit', () => {
+  const c = ['5', '50', '505'].reduce(typeTotal, opened);
+  assert.deepEqual(readCorrection(c), of(101, 101, 101, 101, 101));
+});
+
+test('typing one prayer moves the total', () => {
+  const c = typePrayer(opened, 'fajr', '250');
+  assert.equal(c.total, '650');
+  // A new total now starts from the number just typed.
+  assert.equal(readCorrection(typeTotal(c, '645'))?.fajr, 249);
+});
+
+test('a correction that cannot be read is not saved', () => {
+  const cleared = typePrayer(opened, 'asr', '');
+  assert.equal(cleared.total, '');
+  assert.equal(readCorrection(cleared), null);
+  assert.equal(readCorrection(typeTotal(opened, '200001')), null);
+  assert.equal(readCorrection(typePrayer(opened, 'asr', '200000')), null);
+  assert.equal(readCorrection(typeTotal(opened, '\u0660'))?.isha, 0);
 });

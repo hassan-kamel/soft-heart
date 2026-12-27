@@ -7,6 +7,7 @@ import {
   planLength,
   qadaKey,
   qadaPrayer,
+  spreadTotal,
   type DayItems,
   type FardKey,
   type FardStatus,
@@ -130,6 +131,60 @@ export function readCount(text: string): number | null {
   if (!/^\d+$/.test(digits)) return null;
   const value = Number(digits);
   return value <= REMAINING_MAX ? value : null;
+}
+
+/** The correction sheet: a total and five prayers that follow each other. */
+export type Correction = {
+  /** The numbers a new total is spread from. */
+  base: PerPrayer;
+  total: string;
+  each: Record<FardKey, string>;
+};
+
+const asText = (n: PerPrayer): Record<FardKey, string> => ({
+  fajr: String(n.fajr),
+  dhuhr: String(n.dhuhr),
+  asr: String(n.asr),
+  maghrib: String(n.maghrib),
+  isha: String(n.isha),
+});
+
+const sumOf = (n: PerPrayer) =>
+  FARD_KEYS.reduce((total, key) => total + n[key], 0);
+
+function readEach(each: Record<FardKey, string>): PerPrayer | null {
+  if (FARD_KEYS.some((key) => readCount(each[key]) === null)) return null;
+  return perPrayer((key) => readCount(each[key]) ?? 0);
+}
+
+export function openCorrection(left: PerPrayer): Correction {
+  return { base: left, total: String(sumOf(left)), each: asText(left) };
+}
+
+/**
+ * Always spread from `base`, never from the last digit's result: on the way
+ * to 500 the total is 5, which would flatten the five.
+ */
+export function typeTotal(c: Correction, text: string): Correction {
+  const total = readCount(text);
+  const each = total === null ? c.each : asText(spreadTotal(c.base, total));
+  return { base: c.base, total: text, each };
+}
+
+export function typePrayer(
+  c: Correction,
+  key: FardKey,
+  text: string,
+): Correction {
+  const each = { ...c.each, [key]: text };
+  const left = readEach(each);
+  if (!left) return { base: c.base, total: '', each };
+  return { base: left, total: String(sumOf(left)), each };
+}
+
+/** Null when a field is empty or wrong, or the total is past REMAINING_MAX. */
+export function readCorrection(c: Correction): PerPrayer | null {
+  return readCount(c.total) === null ? null : readEach(c.each);
 }
 
 /** One row in the extras sheet and in manual entry. */

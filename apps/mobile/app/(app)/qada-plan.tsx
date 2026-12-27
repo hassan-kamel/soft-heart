@@ -1,4 +1,4 @@
-import { perPrayer, spreadTotal } from '@good-heart/core';
+import { FARD_KEYS } from '@good-heart/core';
 import { colors, elevation, space, typeScale } from '@good-heart/design-system';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
@@ -8,6 +8,7 @@ import { brandCardGradient } from '../../components/gradient';
 import { PressableScale } from '../../components/motion';
 import { PlanCards } from '../../components/qada/plan-cards';
 import { bothDates } from '../../components/qada/qada-card';
+import { PrayerLines } from '../../components/qada/prayer-lines';
 import { Sheet } from '../../components/qada/sheet';
 import {
   AppScreen,
@@ -20,15 +21,19 @@ import {
   ProgressBar,
   ScreenHeader,
 } from '../../components/ui';
-import { copy } from '../../lib/copy';
+import { copy, fardLabels } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import { groupedNumber } from '../../lib/format';
 import {
   REMAINING_MAX,
   latinDigits,
+  leftByPrayer,
   lengthText,
-  readCount,
+  openCorrection,
+  readCorrection,
+  typePrayer,
+  typeTotal,
 } from '../../lib/qada-view';
 import { textDirection, textStart } from '../../lib/rtl';
 import type { QadaPlan } from '../../lib/types';
@@ -80,6 +85,8 @@ export default function QadaPlanScreen() {
               </Text>
             </View>
           </Card>
+
+          {pace === null ? null : <PrayerLines plan={plan} />}
 
           <EndCard plan={plan} />
 
@@ -245,12 +252,13 @@ function CorrectSheet({
   onClose: () => void;
 }) {
   const { correctPlan } = useDay();
-  const [text, setText] = useState(String(plan.remaining));
+  const [typed, setTyped] = useState(() => openCorrection(leftByPrayer(plan)));
   const { busy, run, error } = useSheetSave(onClose);
-  const count = readCount(text);
+  const left = readCorrection(typed);
   return (
     <Sheet
       title={copy.qada.correctTitle}
+      hint={copy.qada.correctHint(groupedNumber(REMAINING_MAX))}
       onClose={onClose}
       footer={
         <>
@@ -258,25 +266,35 @@ function CorrectSheet({
           <PrimaryButton
             label={copy.qada.save}
             busy={busy}
-            disabled={count === null}
+            disabled={left === null}
             onPress={() => {
-              if (count === null) return;
-              const left = perPrayer((key) => plan.byPrayer[key].left);
-              void run(() => correctPlan(spreadTotal(left, count)));
+              if (left) void run(() => correctPlan(left));
             }}
           />
         </>
       }
     >
       <Field
-        label={copy.qada.correctHint(groupedNumber(REMAINING_MAX))}
-        value={text}
-        onChangeText={(typed) => setText(latinDigits(typed))}
+        label={copy.qada.totalLeft}
+        value={typed.total}
+        onChangeText={(text) => setTyped(typeTotal(typed, latinDigits(text)))}
         keyboardType="number-pad"
         maxLength={7}
         selectTextOnFocus
-        autoFocus
       />
+      {FARD_KEYS.map((key) => (
+        <Field
+          key={key}
+          label={fardLabels[key]}
+          value={typed.each[key]}
+          onChangeText={(text) =>
+            setTyped(typePrayer(typed, key, latinDigits(text)))
+          }
+          keyboardType="number-pad"
+          maxLength={7}
+          selectTextOnFocus
+        />
+      ))}
     </Sheet>
   );
 }

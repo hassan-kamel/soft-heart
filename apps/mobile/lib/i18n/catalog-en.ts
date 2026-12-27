@@ -834,6 +834,9 @@ export const catalogEn = {
     whichPrayer: 'Which prayer did you make up?',
     unassigned: 'Not specified',
     mostLeft: 'Most left',
+    totalLeft: 'Total',
+    allMade: 'All made up',
+    madeOf: (made: string, all: string) => `${made} of ${all} made up`,
     leftOf: (shown: string) => `${shown} left`,
     finishedTitle: 'You made them all up',
     celebrateBody: (shown: string, n: number) =>

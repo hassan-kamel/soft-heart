@@ -866,6 +866,9 @@ export const catalogAr = {
     whichPrayer: 'أي صلاة قضيت؟',
     unassigned: 'بلا تحديد',
     mostLeft: 'الأكثر',
+    totalLeft: 'المجموع',
+    allMade: 'أتممتها',
+    madeOf: (made: string, all: string) => `قضيت ${made} من ${all}`,
     leftOf: (shown: string) => `الباقي ${shown}`,
     finishedTitle: 'أتممت ما فاتك',
     celebrateBody: (shown: string, n: number) =>
