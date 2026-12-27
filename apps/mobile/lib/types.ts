@@ -46,6 +46,8 @@ export type QadaPlan = QadaAnswers & {
   today: string;
   madeUp: number;
   madeUpToday: number;
+  /** Prayers marked missed since the plan started. */
+  missed: number;
   remaining: number;
   /** null without a pace, or when nothing is left. */
   finish: { days: number; date: string } | null;

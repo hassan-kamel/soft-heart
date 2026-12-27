@@ -7,9 +7,15 @@ import { setLocale } from '../lib/i18n/locale-store';
 
 describe('locale catalogs', () => {
   test('ar and en expose the same key set', () => {
-    const arKeys = Object.keys(catalogAr).sort();
-    const enKeys = Object.keys(catalogEn).sort();
-    assert.deepEqual(enKeys, arKeys);
+    const keys = (catalog: object): string[] =>
+      Object.entries(catalog)
+        .flatMap(([key, value]) =>
+          value && typeof value === 'object' && !Array.isArray(value)
+            ? keys(value).map((inner) => `${key}.${inner}`)
+            : [key],
+        )
+        .sort();
+    assert.deepEqual(keys(catalogEn), keys(catalogAr));
   });
 
   test('copy proxy and fard labels follow setLocale', () => {

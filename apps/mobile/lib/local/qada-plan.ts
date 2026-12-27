@@ -12,7 +12,7 @@ export async function getQadaPlan(ctx: LocalContext): Promise<QadaPlan | null> {
   const row = await readPlanRow(ctx.db);
   if (!row) return null;
   const today = todayKey(ctx, await readProfile(ctx));
-  const { madeUp, madeUpToday, remaining } = await readProgress(
+  const { madeUp, madeUpToday, missed, remaining } = await readProgress(
     ctx.db,
     row,
     today,
@@ -31,6 +31,7 @@ export async function getQadaPlan(ctx: LocalContext): Promise<QadaPlan | null> {
     today,
     madeUp,
     madeUpToday,
+    missed,
     remaining,
     finish:
       pace === null || remaining === 0

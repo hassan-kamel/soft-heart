@@ -718,6 +718,94 @@ export const catalogEn = {
     orchard: 'Orchard',
     oasis: 'Oasis',
   },
+  qadaCount: (n: number) => (n === 1 ? '1 make-up' : `${n} make-ups`),
+  planLengthText: (years: number, months: number) => {
+    const parts = [];
+    if (years > 0) parts.push(years === 1 ? '1 year' : `${years} years`);
+    if (months > 0) parts.push(months === 1 ? '1 month' : `${months} months`);
+    return parts.join(' and ');
+  },
+  gregorianEra: (date: string) => date,
+  onboarding: {
+    heartHadith:
+      '«أَلَا وَإِنَّ فِي الْجَسَدِ مُضْغَةً، إِذَا صَلَحَتْ صَلَحَ الْجَسَدُ كُلُّهُ، وَإِذَا فَسَدَتْ فَسَدَ الْجَسَدُ كُلُّهُ، أَلَا وَهِيَ الْقَلْبُ»',
+    umarSaying:
+      '«حاسِبوا أنفسَكم قبل أن تُحاسَبوا، وزِنوا أنفسَكم قبل أن تُوزَنوا»',
+    deedsHadith: '«أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ»',
+    agreedUpon: 'Agreed upon',
+    umarSource:
+      'A saying of Umar ibn al-Khattab, may Allah be pleased with him',
+    welcomeTitle: 'Take account of yourself every day',
+    welcomeBody:
+      'Log your five prayers and your Qur’an in a minute, and watch your progress grow day by day.',
+    start: 'Start',
+    haveBackup: 'I have a backup',
+    restoreTitle: 'Restore your backup',
+    restoreBody:
+      'Your days come back as they were, and you carry on from there.',
+    newInApp: 'New in Soft Heart',
+    introTitle: 'We start with the past',
+    pastTitle: 'The past',
+    pastBody:
+      '4 questions estimate the prayers you missed, then you choose a plan to make them up.',
+    dailyTitle: 'Every day',
+    dailyBody: 'Take account of your day in a minute: prayers, Qur’an, adhkar.',
+    recordKept: 'Your record, streaks and badges stay as they are.',
+    onThisPhone: 'Your answers stay on this phone only.',
+    begin: 'Begin',
+    eyebrow: 'Accounting for the past',
+    next: 'Next',
+    progress: (step: number, of: number) => `Step ${step} of ${of}`,
+    less: (what: string) => `Less: ${what}`,
+    more: (what: string) => `More: ${what}`,
+    genderTitle: 'Are you a man or a woman?',
+    genderHint: 'So we use the right wording and count correctly.',
+    man: 'Man',
+    woman: 'Woman',
+    ageTitle: () => 'How old are you?',
+    ageHint: 'Prayer is due from puberty, so the count starts there.',
+    ageNow: 'Age now',
+    ageNowHint: 'In years',
+    puberty: 'Age at puberty',
+    pubertyHint: 'Roughly',
+    sinceTitle: () => 'How long have you been praying regularly?',
+    sinceHint: () => 'Since when have you prayed all five every day?',
+    justStarted: 'Just started',
+    years: 'Years',
+    yearsHint: 'Praying regularly',
+    months: 'Months',
+    monthsHint: 'On top of the years',
+    beforeTitle: () => 'Before that, how many prayers a day did you pray?',
+    beforeHint: 'A rough number is enough.',
+    beforeNone: 'I did not pray · 0',
+    perDay: (n: number) => `${n} a day`,
+    beforeMeans: (missed: string) =>
+      `So ${missed} for each day before you prayed regularly.`,
+    beforeAll: 'Five prayers every day: you owe none.',
+    planTitle: () => 'Choose your plan',
+    planStart: () => 'Start the plan',
+    finishLead: () => 'If you keep to your plan, you finish, God willing, on',
+    finishBody:
+      'The date moves with what you actually make up: closer when you do more, later when you miss a day. You can change the plan at any time.',
+    toToday: 'Go to today’s prayers',
+    changePlan: 'Change the plan',
+    noneTitle: 'Ma sha Allah',
+    noneBody:
+      'By your answers, you owe no prayers. From today, we take account of ourselves every day.',
+    againConfirm:
+      'Your plan will be worked out again. What you made up is kept.',
+    againGo: 'Continue',
+    againCancel: 'Cancel',
+  },
+  qada: {
+    owedEstimate: 'Missed, estimated',
+    withEach: 'with each prayer',
+    perDay: (count: string) => `${count} a day`,
+    otherPace: 'Another number with each prayer',
+    less: 'Less',
+    more: 'More',
+    about: 'Roughly',
+  },
 } as const satisfies CopyCatalog;
 
 export const fardLabelsEn: Record<FardKey, string> = {

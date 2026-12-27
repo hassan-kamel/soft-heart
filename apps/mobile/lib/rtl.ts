@@ -58,3 +58,12 @@ export function textDirection(): TextStyle {
 export function inputDirection(): TextStyle {
   return { textAlign: isRtl() ? 'right' : 'left', ...textDirection() };
 }
+
+/** Arabic text that stays Arabic in both languages: verses and sayings. */
+export function arabicText(): TextStyle {
+  // On a phone `left` is the start side, so it is the right in Arabic.
+  return {
+    textAlign: !web && isRtl() ? 'left' : 'right',
+    writingDirection: 'rtl',
+  };
+}
