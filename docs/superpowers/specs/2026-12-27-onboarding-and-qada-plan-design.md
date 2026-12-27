@@ -1,6 +1,7 @@
 # Onboarding questions and the make-up prayer plan
 
-Status: approved by Hassan, 2026-12-27. The screens are designed before any code. Builder calls are marked _(call)_.
+Status: approved by Hassan, 2026-12-27. The screens are designed before any code, and
+revised the same day: the onboarding is about محاسبة النفس, like the GitHub page. Builder calls are marked _(call)_.
 
 ## Why
 
@@ -11,6 +12,9 @@ with a finish date: "pray 3 make-ups with each prayer and you finish on 24 شو�
 
 In this document "make-up" means قضاء of a prayer missed before, and "owed" means still to be made
 up.
+
+The onboarding is framed as محاسبة النفس, in the words of the GitHub page: first account for what has
+passed (the questions and the plan), then account for each day (Today).
 
 ## Goals
 
@@ -26,7 +30,6 @@ up.
 ## Non-goals
 
 - Working out which prayers were missed. People can't remember, so it is one total.
-- Logging make-ups by voice.
 - Editing a day that has closed. A forgotten day is logged today as extras.
 - Reminders or notifications.
 - The app icon and splash screen, and the Android install warning. Those are two separate jobs.
@@ -56,23 +59,28 @@ up.
 Shown full screen, without the tab bar, with a progress bar and a back button. A clickable
 mockup was shown to Hassan on 2026-12-27; the plan cards with both dates are his request.
 
-| Step | Question                                                 | Input                    |
-| ---- | -------------------------------------------------------- | ------------------------ |
-| 0    | Welcome: "a few short questions, then a plan"            | Start; Restore; language |
-| 1    | Gender                                                   | Man / Woman              |
-| 2    | Age now; age at puberty; for women, usual period days    | Steppers                 |
-| 3    | بقالك قد إيه ملتزم بالصلاة؟ (praying all five every day) | Years and months, from 0 |
-| 4    | Before that, how many prayers a day?                     | One of 0, 1, 2, 3, 4, 5  |
-| 5    | The estimate and the plan cards                          | Pick a card              |
-| 6    | The finish date                                          | Go to Today              |
+| Step | Question                                                     | Input                    |
+| ---- | ------------------------------------------------------------ | ------------------------ |
+| 0    | Welcome: the heart hadith, "حاسِب نفسك كل يوم، بقلبٍ سليم"   | Start; Restore; language |
+| 0b   | "حاسِبوا أنفسَكم قبل أن تُحاسَبوا", then what we ask and why | Start                    |
+| 1    | Gender                                                       | Man / Woman              |
+| 2    | Age now; age at puberty                                      | Steppers                 |
+| 3    | بقالك قد إيه ملتزم بالصلاة؟ (praying all five every day)     | Years and months, from 0 |
+| 4    | Before that, how many prayers a day?                         | One of 0, 1, 2, 3, 4, 5  |
+| 5    | The estimate and the plan cards                              | Pick a card              |
+| 6    | The finish date                                              | Go to Today              |
 
 - The questions can't be skipped.
-- Welcome says the answers stay on this phone.
-- Someone updating sees a different welcome: this is new, and their record is untouched. _(call)_
+- Step 0b says the answers stay on this phone.
+- Someone updating starts at step 0b, marked as new, with a line saying their record is untouched.
+  _(call)_
+- Verses, hadith and sayings are copied from `apps/site/index.html` with their references. No new
+  religious text is added. The finish date also shows "أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ".
+- The agreed screens: <https://claude.ai/artifact/3Mjfaq3nbw3VDK6o9KKZEr> (private to Hassan).
 - After step 1, the wording in these screens and the plan screens matches the person's gender. The
   rest of the app keeps its wording. _(call)_
-- Starting values: puberty 14, period days 6. Limits: age 7 to 100, puberty 9 to 18, period days 3
-  to 10, commitment never longer than age minus puberty age. _(call)_
+- Starting value: puberty 14. Limits: age 7 to 100, puberty 9 to 18, commitment never longer than age
+  minus puberty age. _(call)_
 - Closing the app midway starts the questions again; nothing is saved until step 5 is confirmed, or
   until the estimate is zero. _(call)_
 - "English" on the welcome screen uses the existing language switch, for people who can't read the
@@ -90,7 +98,7 @@ unless they are changing an earlier "Woman" answer, which turns it back on.
 
 ```text
 owedDays = max(0, (age - pubertyAge) * 365 - committedYears * 365 - committedMonths * 30)
-prayable = 1 for men, 1 - periodDays * 12 / 365 for women
+prayable = 1 for men, 1 - 72 / 365 for women
 estimate = round(owedDays * (5 - prayersBefore) * prayable)
 ```
 
@@ -100,7 +108,8 @@ Example: a man aged 28, puberty at 14, committed 3 years, 2 a day before: `11 ×
   عليك", then Today. No plan card appears on
   Today, even if they later mark a prayer missed. They can start a plan from Profile. _(call)_
 - The screen calls the number an estimate (تقديرًا), and it can be edited later on the plan screen.
-- Period days are left out because those prayers are not made up.
+- For women, the days on which prayer is not due count as already prayed. The share is fixed; the app
+  neither asks about it nor mentions it.
 
 ### 3. The plan cards
 
@@ -183,7 +192,7 @@ plan only. The "make up five prayers" weekly quest reads the day's total.
 - An existing `qada.backlog` row is read as `extra`. Stored rows on closed days are never rewritten.
   One helper gives the day's total, and scoring, day tier, quests and screens all use it.
 - Schema version 2 adds one table, `qada_plan`, with at most one row: gender, age, puberty age,
-  period days, committed months, prayers before, estimate, adjustment, pace, start date, finished
+  committed months, prayers before, estimate, adjustment, pace, start date, finished
   date, created and updated times. Pace is empty when the estimate is 0.
 - **The gate:** no `qada_plan` row means the questions haven't been answered. `profile.onboarded` is
   not used, because older versions set it for other reasons.
@@ -191,6 +200,11 @@ plan only. The "make up five prayers" weekly quest reads the day's total.
   restore. The file's format name and version stay the same.
 - **Erase all data** clears the plan too, so the questions start again.
 - The formulas live in `packages/core`, tested in Node like the scoring rules.
+
+### 7. The GitHub page
+
+One new section on `apps/site/index.html`, after the features: "فاتتك صلوات؟ اقضِها بخطة تناسبك", with
+the four example plans and both dates. It goes live with the release that has the plan, not before.
 
 ## Constraints
 
