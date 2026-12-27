@@ -45,6 +45,10 @@ The same app in English, and the About screen:
 Download `soft-heart.apk` from the [latest release](../../releases/latest), open it on your phone
 and allow installs from that source.
 
+Your phone may say it has not seen this app before and offer to scan it. That is the usual notice
+for an app from outside Google Play: let it scan, then install. Soft Heart asks for one thing only,
+your location for prayer times, and it works without it.
+
 ### iPhone
 
 Each release has an unsigned `soft-heart-unsigned.ipa`. Sign and install it with a sideloading
