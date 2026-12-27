@@ -11,13 +11,9 @@ export const catalogEn = {
   journey: 'Journey',
   profile: 'Profile',
   profileTab: 'Profile',
-  review: 'Review',
-  record: 'Record',
   history: 'History',
   manualCheck: 'Manual log',
   scorecard: 'Day card',
-  voiceRecap: 'Day recap',
-  quickCheck: 'Quick check',
   leaderboard: 'Leaderboard',
   groups: 'Groups',
   signIn: 'Sign in',
@@ -208,9 +204,6 @@ export const catalogEn = {
   signInFailed: 'Could not sign in.',
   signUpFailed: 'Could not create the account.',
 
-  startVoice: 'Start voice recording',
-  manualInstead: 'Log manually instead',
-
   prayers: 'Prayers',
   fivePrayers: 'The five prayers',
   perfectDay: 'Perfect day',
@@ -220,63 +213,15 @@ export const catalogEn = {
   longest: 'Longest streak',
   editEntry: 'Edit entry',
   logManually: 'Log manually',
-  logByVoice: 'Log by voice',
   reachNext: (n: number) => `Finish today to reach ${n}`,
   keptToday: 'You kept today. Continue tomorrow.',
   last7Days: 'Last 7 days',
   soFar: 'so far',
   yesterday: 'Yesterday',
-  recapCardBody: 'Say what you did today in a minute: sunnah, witr, Qur’an.',
-  startRecap: 'Start day recap',
-  quickSetHint: 'Pick a prayer status, or log by voice or by hand.',
+  quickSetHint: 'Pick a prayer status, or log the details by hand.',
   notLoggedYet: 'Not logged yet',
 
-  quickCheckHint: (prayer: string) =>
-    `Tap and say how you prayed, e.g. “I prayed ${prayer} in jama’ah with the sunnah”`,
-  tapToTalk: 'Tap to talk',
-  recording: 'Recording',
-  listening: 'Listening…',
-  pausedTapToContinue: 'Paused · tap to continue',
-  tapMicToStart: 'Tap the mic and start speaking',
-  heardReview: 'Done · review what we understood',
-  startRecording: 'Start recording',
-  stopRecording: 'Stop recording',
-  reviewEntry: 'Review entry',
-  recapSubtitle: 'Say what you did today in your own words',
-  whatToSay: 'What should I say?',
-  whatToSayBody:
-    'Mention the prayers and how you prayed them, the sunnah, witr, and how many pages you read. Order does not matter.',
-  finishRecording: 'Finish recording and review what the app extracted',
-  typeInstead: 'Or type what you did',
-  typePlaceholder:
-    'e.g. I prayed Dhuhr in jama’ah with both sunnahs, and read five pages…',
-  speechUnavailable:
-    'Speech recognition is not available on this device. Type what you did and we will extract acts the same way.',
-  speechFailed: 'Speech recognition failed. Try again or type what you did.',
-  speechPermissionDenied:
-    'Microphone permission was denied. You can type your recap the same way.',
-  voiceCutOff:
-    'Voice recording is off for now. Log today’s acts manually as usual.',
-
-  reviewTitle: 'Review entry',
-  whatYouSaid: 'What you said',
-  transcriptTag: 'Transcript',
-  extracted: 'What the app extracted',
-  actsCount: (n: number) => (n === 1 ? '1 act' : `${n} acts`),
-  checkThis: 'Check',
-  excluded: 'Excluded',
-  tapToExclude: 'Tap any act to exclude it before confirming.',
-  joinsTotal: (delta: string, before: number, after: number) =>
-    `${delta} adds to the ${before} points you already logged today, making today’s total ${after}.`,
-  entryTotal: 'This entry’s total',
-  approveEntry: 'Confirm and show the day card',
-  nothingToReview: 'Nothing to review',
-  nothingToReviewBody:
-    'Record your day by voice or type it, then review what we understood here.',
-  nothingUnderstood:
-    'We did not recognize acts in this entry. Try another phrasing or log manually.',
-
-  manualSubtitle: 'Log your day by hand. Points match the voice path.',
+  manualSubtitle: 'Log your day by hand.',
   dayCompletion: 'Day completion',
   actsLogged: (done: number, total: number, points: number, ceiling: number) =>
     `${done} of ${total} acts logged · ${points} of ${ceiling} pts`,
@@ -743,11 +688,6 @@ export const catalogEn = {
     unplanned: 'Unplanned',
     planned: 'Planned',
   },
-  plannedResults: {
-    planned: 'Planned and done',
-    unplanned: 'Unplanned',
-    planned_not_done: 'Planned, not done',
-  },
   miscAdhkar: {
     istighfar: 'Istighfar',
     salawat: 'Salawat on the Prophet ﷺ',
@@ -759,17 +699,6 @@ export const catalogEn = {
     ayat_kursi: 'Ayat al-Kursi',
     other: 'Other adhkar',
   },
-  sunnahNames: {
-    fajr: 'Fajr sunnah',
-    dhuhr_before: 'Sunnah before Dhuhr',
-    dhuhr_after: 'Sunnah after Dhuhr',
-    maghrib: 'Maghrib sunnah',
-    isha: 'Isha sunnah',
-    duha: 'Duha prayer',
-  },
-  adhkarAfter: (prayer: string) => `Adhkar after ${prayer}`,
-  quranRead: (pages: string) => `Qur’an · ${pages}`,
-  perPage: '+1 per page',
   journeyStages: {
     setting_out: 'Setting out',
     the_walk: 'The walk',

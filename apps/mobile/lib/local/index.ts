@@ -1,5 +1,4 @@
 import type { DayItems } from '@good-heart/core';
-import { voiceAvailable } from '../asr';
 import {
   openSafFolder,
   readFolderState,
@@ -72,11 +71,7 @@ export async function catchUp(): Promise<number> {
   return sealPriorDays(ctx);
 }
 
-/** The profile, with voice on only when this phone recognizes speech offline. */
-export async function fetchMe(): Promise<MeData> {
-  const me = await getProfile(await local());
-  return { ...me, features: { ...me.features, voice: await voiceAvailable() } };
-}
+export const fetchMe = async (): Promise<MeData> => getProfile(await local());
 export async function updateProfile(patch: ProfilePatch): Promise<MeData> {
   await patchProfile(await local(), patch);
   return fetchMe();

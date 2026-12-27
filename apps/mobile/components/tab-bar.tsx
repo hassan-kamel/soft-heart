@@ -17,8 +17,6 @@ export type TabItem = {
   name: string;
   label: string;
   icon: IconName;
-  /** Focused flows (recording and review) hide the menu. */
-  focusedFlow?: boolean;
   /** Other routes that show this tab as current (Leaderboard lights Groups). */
   aliases?: readonly string[];
 };
@@ -46,7 +44,7 @@ export function SidqTabBar({
     (item) => item.name === routeName || item.aliases?.includes(routeName),
   );
   const plainMenu = !active && menuRoutes.includes(routeName);
-  if ((!active && !plainMenu) || active?.focusedFlow) return null;
+  if (!active && !plainMenu) return null;
   const activeName = active?.name ?? '';
 
   return (

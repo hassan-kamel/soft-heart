@@ -7,7 +7,7 @@ request that carries user data.
 
 - No network request carrying user data, audio included. No analytics, crash reporting,
   telemetry, remote config, sign-in or account. `apps/mobile/test/no-network.test.ts` enforces it.
-- Voice uses on-device recognition only. No fallback to the OS speech service.
+- No voice logging and no microphone permission. `apps/mobile/test/permissions.test.ts` enforces it.
 - Display name: `Soft Heart` in English, `قلب سليم` in Arabic and under the app icon.
 - Package scope `@good-heart/*`. Never change the bundle ID `app.goodheart.mobile`, the
   `goodheart.*` storage keys, `good-heart.db`, or the `qalb-saleem-backup` format and file names:

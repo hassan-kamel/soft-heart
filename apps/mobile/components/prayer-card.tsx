@@ -24,7 +24,6 @@ export function PrayerCard({
   onToggle,
   onQuickSet,
   onEdit,
-  onVoice,
   busy,
   locked,
 }: {
@@ -33,8 +32,6 @@ export function PrayerCard({
   onToggle: () => void;
   onQuickSet: (status: FardStatus | null) => void;
   onEdit: () => void;
-  /** Omitted when FEATURE_VOICE is off (manual-only Today). */
-  onVoice?: () => void;
   busy: boolean;
   locked: boolean;
 }) {
@@ -168,13 +165,6 @@ export function PrayerCard({
               />
               <Meta>{copy.quickSetHint}</Meta>
               <View style={styles.actions}>
-                {onVoice ? (
-                  <GhostButton
-                    icon="mic"
-                    label={copy.logByVoice}
-                    onPress={onVoice}
-                  />
-                ) : null}
                 <GhostButton
                   icon="hand"
                   label={copy.logManually}

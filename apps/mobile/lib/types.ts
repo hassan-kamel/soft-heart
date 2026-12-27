@@ -155,8 +155,6 @@ export type MeData = {
   features?: {
     quests?: boolean;
     garden?: boolean;
-    /** On-device voice + tally; when false, Today stays manual-only. */
-    voice?: boolean;
   };
 };
 

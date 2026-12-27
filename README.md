@@ -14,7 +14,7 @@ keep.
 - A new install opens straight on Today. Tap each prayer once you've prayed it.
 - The five-prayers streak grows on every day all five are prayed: in congregation, alone or
   late. Only a missed prayer breaks it.
-- Log prayers by hand, or by voice when your phone can recognize speech without a network.
+- Log prayers by hand, with sunnah, Quran and adhkar on the same day.
 - Prayer times are computed on the device from your location.
 - Steps, levels, badges, streaks and a garden that grow with your days.
 - On Android, keep a current copy of your data in a folder you choose. It survives updates and

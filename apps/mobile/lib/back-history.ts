@@ -1,4 +1,4 @@
-/** Only the parts of the tab router that the rules below read and change. */
+/** Only the parts of the tab router that the rule below reads and changes. */
 type TabState = {
   index: number;
   routes: readonly { key: string; name: string }[];
@@ -8,26 +8,16 @@ type TabState = {
 type StateChange = (...args: never[]) => unknown;
 
 const ROOT = 'today';
-/** The voice entry: once saved or left, there is nothing to go back to. */
-const ENTRY_FLOW = ['record', 'tally'];
 
 function trim<S extends TabState>(state: S): S {
-  const nameOf = (key: string) => state.routes.find((r) => r.key === key)?.name;
   const current = state.routes[state.index]?.name ?? ROOT;
   if (current === ROOT) return { ...state, history: state.history.slice(-1) };
-  if (ENTRY_FLOW.includes(current)) return state;
-  return {
-    ...state,
-    history: state.history.filter(
-      ({ key }) => !ENTRY_FLOW.includes(nameOf(key) ?? ''),
-    ),
-  };
+  return state;
 }
 
 /**
- * Back follows the screens visited, with two rules on top of the tab router's
- * own history: Today is the root, so back from it leaves the app, and a
- * finished voice entry is not returned to.
+ * Back follows the screens visited, with one rule on top of the tab router's
+ * own history: Today is the root, so back from it leaves the app.
  */
 export function withBackHistory<R extends { getStateForAction: StateChange }>(
   original: R,

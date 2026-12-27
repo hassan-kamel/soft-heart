@@ -4,11 +4,9 @@ import { join, relative } from 'node:path';
 import { afterEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { GARDEN_STAGES, JOURNEY_STAGES } from '@good-heart/core';
-import type { RecapCandidate } from '@good-heart/core';
 import { copy } from '../lib/copy';
 import * as format from '../lib/format';
 import { setLocale } from '../lib/i18n/locale-store';
-import { describeCandidate } from '../lib/voice';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
@@ -37,7 +35,6 @@ const ARABIC_OK = new Set([
   'lib/i18n/catalog-en.ts', // the name of the Arabic language, on its button
   'lib/hijri.ts', // month names for both languages
   'lib/sound-credits.ts', // the recorded phrases themselves
-  'lib/asr/mock.ts', // spoken test sentence
   'lib/local/days.ts', // stored exemption label, never shown
 ]);
 
@@ -59,31 +56,6 @@ test('text direction comes from lib/rtl, not from fixed sides', () => {
     .filter((rel) => rel !== 'lib/rtl.ts')
     .filter((rel) => fixed.test(code(join(root, rel))));
   assert.deepEqual(hits, []);
-});
-
-const act = (name: string, value: unknown) =>
-  ({ act: name, value, spans: [[0, 4]] }) as unknown as RecapCandidate;
-
-const voiceCases: [string, unknown, string, string][] = [
-  ['fard.fajr', 'jamaah', 'الفجر جماعة', 'Fajr in jama’ah'],
-  ['fard.asr', 'missed', 'العصر فائتة', 'Asr missed'],
-  ['sunnah.duha', true, 'صلاة الضحى', 'Duha prayer'],
-  ['postPrayerAdhkar.isha', true, 'أذكار العشاء', 'Adhkar after Isha'],
-  ['adhkar.morning', true, 'أذكار الصباح', 'Morning adhkar'],
-  ['night.witr', 'planned', 'الوتر', 'Witr'],
-  ['quran.pages', 3, 'قرآن · 3 صفحات', 'Qur’an · 3 pages'],
-  ['quran.kahf', true, 'سورة الكهف', 'Surah Al-Kahf'],
-  ['fasting.voluntary', 'planned', 'صيام نافلة', 'Voluntary fast'],
-  ['misc.tasbih', true, 'التسبيح', 'Tasbih'],
-];
-
-test('acts heard by voice are named in the chosen language', () => {
-  for (const [name, value, ar, en] of voiceCases) {
-    setLocale('ar');
-    assert.equal(describeCandidate(act(name, value), 'test').title, ar);
-    setLocale('en');
-    assert.equal(describeCandidate(act(name, value), 'test').title, en);
-  }
 });
 
 test('dates and counts follow the language, always in digits 0-9', () => {
