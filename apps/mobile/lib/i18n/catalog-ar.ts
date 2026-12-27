@@ -757,6 +757,10 @@ export const catalogAr = {
     umarSaying:
       '«حاسِبوا أنفسَكم قبل أن تُحاسَبوا، وزِنوا أنفسَكم قبل أن تُوزَنوا»',
     deedsHadith: '«أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ»',
+    /** What each quotation means, for readers of English only. */
+    heartMeaning: '',
+    umarMeaning: '',
+    deedsMeaning: '',
     agreedUpon: 'متفق عليه',
     umarSource: 'أثر عن عمر بن الخطاب رضي الله عنه',
     welcomeTitle: 'حاسِب نفسك كل يوم، بقلبٍ سليم',

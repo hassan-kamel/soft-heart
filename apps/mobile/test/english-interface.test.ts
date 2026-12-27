@@ -5,6 +5,8 @@ import { afterEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { GARDEN_STAGES, JOURNEY_STAGES } from '@good-heart/core';
 import { copy } from '../lib/copy';
+import { catalogAr } from '../lib/i18n/catalog-ar';
+import { catalogEn } from '../lib/i18n/catalog-en';
 import * as format from '../lib/format';
 import { setLocale } from '../lib/i18n/locale-store';
 
@@ -114,4 +116,46 @@ test('the long date reads the same on an iPhone, which adds a comma', () => {
   } finally {
     Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', real);
   }
+});
+
+test('the first questions explain each quotation in English', () => {
+  const { onboarding: en } = catalogEn;
+  const { onboarding: ar } = catalogAr;
+  for (const key of ['heartHadith', 'umarSaying', 'deedsHadith'] as const)
+    assert.equal(en[key], ar[key], 'the Arabic text itself never changes');
+  assert.equal(
+    en.heartMeaning,
+    '"Truly, in the body there is a piece of flesh. If it is sound, the whole body is sound; if it is corrupt, the whole body is corrupt. Truly, it is the heart."',
+  );
+  assert.equal(
+    en.umarMeaning,
+    '"Take account of yourselves before you are taken to account, and weigh yourselves before you are weighed."',
+  );
+  assert.equal(
+    en.deedsMeaning,
+    '"The most beloved deeds to Allah are the most constant, even if small."',
+  );
+  for (const key of ['heartMeaning', 'umarMeaning', 'deedsMeaning'] as const)
+    assert.equal(ar[key], '', 'Arabic readers need no translation');
+  const steps = code(join(root, 'components/onboarding/steps.tsx'));
+  const quotes = steps.match(/<Quote\b[\s\S]*?\/>/g) ?? [];
+  assert.equal(quotes.length, 4);
+  for (const quote of quotes) assert.match(quote, /meaning=\{t\.\w+Meaning\}/);
+});
+
+test('missed prayers are never something a person owes', () => {
+  const english = code(join(root, 'lib/i18n/catalog-en.ts'));
+  const strings = english.match(/'[^'\n]*'|`[^`]*`/g) ?? [];
+  assert.deepEqual(
+    strings.filter((s) => /\b(owe[ds]?|owing|debts?)\b/i.test(s)),
+    [],
+  );
+  assert.equal(
+    catalogEn.onboarding.beforeAll,
+    'Five prayers every day: none to make up.',
+  );
+  assert.equal(
+    catalogEn.onboarding.noneBody,
+    'By your answers, you have no prayers to make up. From today, we take account of ourselves every day.',
+  );
 });

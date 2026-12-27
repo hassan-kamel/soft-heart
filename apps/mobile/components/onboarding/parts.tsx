@@ -9,13 +9,18 @@ import { gradient } from '../gradient';
 import { Icon } from '../icons';
 import { PressableScale } from '../motion';
 
-/** A verse, hadith or saying with its source; Arabic in both languages. */
+/**
+ * A verse, hadith or saying with its source. The text is Arabic in both
+ * languages; its meaning follows where the reader needs a translation.
+ */
 export function Quote({
   text,
+  meaning,
   source,
   tone = 'pale',
 }: {
   text: string;
+  meaning: string;
   source: string;
   tone?: 'pale' | 'deep';
 }) {
@@ -28,6 +33,17 @@ export function Quote({
       >
         {text}
       </Text>
+      {meaning ? (
+        <Text
+          style={[
+            styles.quoteMeaning,
+            textDirection(),
+            deep && styles.quoteMeaningDeep,
+          ]}
+        >
+          {meaning}
+        </Text>
+      ) : null}
       <Text
         style={[
           styles.quoteSource,
@@ -169,6 +185,16 @@ const styles = StyleSheet.create({
     lineHeight: 41,
   },
   quoteTextDeep: { color: colors.onAccent, fontSize: 25, lineHeight: 48 },
+  quoteMeaning: {
+    color: colors.textSecondary,
+    fontFamily: appFonts.ui,
+    fontSize: 15,
+    lineHeight: 23,
+    marginBottom: space.xs,
+    marginTop: space.sm,
+    ...textStart,
+  },
+  quoteMeaningDeep: { color: colors.onAccent },
   quoteSource: {
     color: colors.muted,
     fontFamily: appFonts.ui,

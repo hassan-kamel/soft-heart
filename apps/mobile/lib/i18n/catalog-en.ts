@@ -732,6 +732,12 @@ export const catalogEn = {
     umarSaying:
       '«حاسِبوا أنفسَكم قبل أن تُحاسَبوا، وزِنوا أنفسَكم قبل أن تُوزَنوا»',
     deedsHadith: '«أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ»',
+    heartMeaning:
+      '"Truly, in the body there is a piece of flesh. If it is sound, the whole body is sound; if it is corrupt, the whole body is corrupt. Truly, it is the heart."',
+    umarMeaning:
+      '"Take account of yourselves before you are taken to account, and weigh yourselves before you are weighed."',
+    deedsMeaning:
+      '"The most beloved deeds to Allah are the most constant, even if small."',
     agreedUpon: 'Agreed upon',
     umarSource:
       'A saying of Umar ibn al-Khattab, may Allah be pleased with him',
@@ -781,7 +787,7 @@ export const catalogEn = {
     perDay: (n: number) => `${n} a day`,
     beforeMeans: (missed: string) =>
       `So ${missed} for each day before you prayed regularly.`,
-    beforeAll: 'Five prayers every day: you owe none.',
+    beforeAll: 'Five prayers every day: none to make up.',
     planTitle: () => 'Choose your plan',
     planStart: () => 'Start the plan',
     finishLead: () => 'If you keep to your plan, you finish, God willing, on',
@@ -791,7 +797,7 @@ export const catalogEn = {
     changePlan: 'Change the plan',
     noneTitle: 'Ma sha Allah',
     noneBody:
-      'By your answers, you owe no prayers. From today, we take account of ourselves every day.',
+      'By your answers, you have no prayers to make up. From today, we take account of ourselves every day.',
     againConfirm:
       'Your plan will be worked out again. What you made up is kept.',
     againGo: 'Continue',

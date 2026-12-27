@@ -31,7 +31,11 @@ export function WelcomeStep() {
   const { onboarding: t } = useCopy();
   return (
     <View style={styles.wide}>
-      <Quote text={t.heartHadith} source={t.agreedUpon} />
+      <Quote
+        text={t.heartHadith}
+        meaning={t.heartMeaning}
+        source={t.agreedUpon}
+      />
       <View style={styles.group}>
         <StepTitle size={42}>{t.welcomeTitle}</StepTitle>
         <Lead strong>{t.welcomeBody}</Lead>
@@ -70,7 +74,12 @@ export function IntroStep() {
   const { onboarding: t } = useCopy();
   return (
     <View style={styles.wide}>
-      <Quote text={t.umarSaying} source={t.umarSource} tone="deep" />
+      <Quote
+        text={t.umarSaying}
+        meaning={t.umarMeaning}
+        source={t.umarSource}
+        tone="deep"
+      />
       <View>
         <StepTitle size={34}>{t.introTitle}</StepTitle>
         <Stage number={1} title={t.pastTitle} body={t.pastBody} now />
@@ -333,7 +342,11 @@ export function FinishStep({ plan, pace }: { plan: QadaPlan; pace: number }) {
         <Fact value={length} label={qada.about} />
       </View>
       <Lead strong>{t.finishBody}</Lead>
-      <Quote text={t.deedsHadith} source={t.agreedUpon} />
+      <Quote
+        text={t.deedsHadith}
+        meaning={t.deedsMeaning}
+        source={t.agreedUpon}
+      />
     </View>
   );
 }
@@ -347,7 +360,11 @@ export function NoneStep() {
       </View>
       <StepTitle size={40}>{t.noneTitle}</StepTitle>
       <Lead strong>{t.noneBody}</Lead>
-      <Quote text={t.deedsHadith} source={t.agreedUpon} />
+      <Quote
+        text={t.deedsHadith}
+        meaning={t.deedsMeaning}
+        source={t.agreedUpon}
+      />
     </View>
   );
 }
