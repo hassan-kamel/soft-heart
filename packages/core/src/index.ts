@@ -199,6 +199,7 @@ export {
   WEEKLY_OFFER_COUNT,
   MAX_WEEKLY_PICKS,
   templateByKey,
+  questTemplatesFor,
   periodStartFor,
   selectQuestOffers,
   capQuestAwards,

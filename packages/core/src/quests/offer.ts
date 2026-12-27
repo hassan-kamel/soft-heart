@@ -17,6 +17,15 @@ export function templateByKey(key: string): QuestTemplate | undefined {
   return QUEST_TEMPLATES.find((t) => t.key === key);
 }
 
+/** Quests that can be offered; none asks a woman to pray in congregation. */
+export function questTemplatesFor(
+  jamaahExpected: boolean,
+): readonly QuestTemplate[] {
+  return jamaahExpected
+    ? QUEST_TEMPLATES
+    : QUEST_TEMPLATES.filter((t) => t.key !== 'd.fajr_jamaah');
+}
+
 /** Period key: civil date for daily, Egyptian Saturday for weekly. */
 export function periodStartFor(cadence: QuestCadence, asOf: string): string {
   return cadence === 'weekly' ? egyptianWeekStart(asOf) : asOf;

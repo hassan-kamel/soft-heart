@@ -108,7 +108,10 @@ export const dayItemsSchema = z.object({
 
 export type DayItems = z.infer<typeof dayItemsSchema>;
 
-/** Score points for a single fard outcome. */
+/**
+ * Score points for a single fard outcome. `jamaahExpected` is false for a
+ * woman: her prayer at home earns more than her prayer in the masjid.
+ */
 export function fardScorePoints(
   status: FardStatus | null | undefined,
   jamaahExpected: boolean,
@@ -116,7 +119,7 @@ export function fardScorePoints(
   if (!status) return 0;
   switch (status) {
     case 'jamaah':
-      return 30;
+      return jamaahExpected ? 30 : 20;
     case 'alone':
       return jamaahExpected ? 20 : 30;
     case 'qada':

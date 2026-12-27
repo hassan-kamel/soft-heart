@@ -33,7 +33,9 @@ function fardXp(
 ): number {
   switch (status) {
     case 'jamaah':
-      return PRAYER_XP.fardJamaah;
+      return jamaahExpected
+        ? PRAYER_XP.fardJamaah
+        : PRAYER_XP.fardJamaahNoJamaahExpected;
     case 'alone':
       return jamaahExpected
         ? PRAYER_XP.fardAlone
