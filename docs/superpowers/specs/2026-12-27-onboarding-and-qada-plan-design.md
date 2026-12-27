@@ -78,7 +78,7 @@ mockup was shown to Hassan on 2026-12-27; the plan cards with both dates are his
   religious text is added. The finish date also shows "أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ".
 - The agreed screens: <https://claude.ai/artifact/3Mjfaq3nbw3VDK6o9KKZEr> (private to Hassan).
 - After step 1, the wording in these screens and the plan screens matches the person's gender. The
-  rest of the app keeps its wording. _(call)_
+  rest of the app keeps its wording, except the prayer status names below. _(call)_
 - Starting value: puberty 14. Limits: age 7 to 100, puberty 9 to 18, commitment never longer than age
   minus puberty age. _(call)_
 - Closing the app midway starts the questions again; nothing is saved until step 5 is confirmed, or
@@ -93,6 +93,25 @@ the backup holds a plan, the app opens on Today; if it is older, the questions s
 **Women.** Choosing "Woman" also turns off the congregation expectation (`jamaah_expected = 0`), so
 praying alone no longer blocks a full day. Choosing "Man" leaves that setting as it is,
 unless they are changing an earlier "Woman" answer, which turns it back on.
+
+**Prayer points by gender.** For a woman, praying at home earns more than praying in the masjid.
+Hassan's rule; the numbers mirror the ones men have today:
+
+| Prayer, on time    | Man: points / XP | Woman: points / XP |
+| ------------------ | ---------------- | ------------------ |
+| `alone`, at home   | 20 / 8           | 30 / 10            |
+| `jamaah`, masjid   | 30 / 10          | 20 / 8             |
+| `qada` or `missed` | unchanged        | unchanged          |
+
+- With `jamaah_expected = 0` the code already gives `alone` 30 / 10. What changes is `jamaah`, which
+  goes from 30 / 10 to 20 / 8. `jamaah_expected` stays the only switch; no screen sets it today.
+- A woman sees "في البيت" and "في المسجد" (At home, In the masjid) in place of "منفردة" and "جماعة"
+  everywhere a prayer's status is named. The stored values stay `alone` and `jamaah`. _(call)_
+- Both count in full toward the full day, streaks, badges and the garden. _(call)_
+- The "Fajr in jama'ah" quest is not offered to her, the congregation rate in History becomes the
+  share of prayers on time, and the day card does not list prayers at home as something to
+  improve. _(call)_
+- It applies from the day she answers. Closed days keep their points. _(call)_
 
 ### 2. The estimate
 
@@ -218,6 +237,8 @@ the four example plans and both dates. It goes live with the release that has th
 ## How we know it works
 
 - The estimate and all four dates above come out exactly in tests, and so does a woman's estimate.
+- A woman's prayer at home scores 30 and in the masjid 20; a man's scores stay as they are; a day
+  closed before she answered keeps its total.
 - Tests cover: plan kept for a day, day skipped, more than the share done, plan finished, prayer marked
   missed, total corrected.
 - A version 1 database updates with every row intact, then shows the questions once.
