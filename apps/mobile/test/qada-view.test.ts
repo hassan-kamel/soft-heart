@@ -16,6 +16,8 @@ import { setLocale } from '../lib/i18n/locale-store';
 import { createLatestSave } from '../lib/latest-save';
 import {
   cardPatch,
+  extraRows,
+  extrasTotal,
   latinDigits,
   lengthText,
   madeUpWith,
@@ -294,4 +296,29 @@ test('a manual entry left open does not bring old make-ups back', () => {
   assert.deepEqual(manualPatch(pages, from), { quran: { pages: 3 } });
   const extra: DayItems = { ...from, qada: { fajr: 5, extra: 4 } };
   assert.deepEqual(manualPatch(extra, from), { qada: { extra: 4 } });
+});
+
+test('extras are one row for each prayer', () => {
+  const rows = extraRows({ fajr: 5, 'extra.isha': 2 }, undefined);
+  assert.deepEqual(
+    rows.map((r) => r.key),
+    ['extra.fajr', 'extra.dhuhr', 'extra.asr', 'extra.maghrib', 'extra.isha'],
+  );
+  assert.equal(rows[4]?.count, 2);
+});
+
+test('an extra without a prayer keeps its row', () => {
+  // Still there at 0, so the row does not vanish under the finger.
+  const rows = extraRows({ extra: 0 }, { extra: 4 });
+  assert.deepEqual(rows[0], { key: 'extra', prayer: null, count: 0 });
+  assert.equal(rows.length, 6);
+  assert.equal(extrasTotal({ fajr: 5, extra: 4, 'extra.asr': 1 }), 5);
+});
+
+test('manual entry sends only the extras changed there', () => {
+  const from: DayItems = { qada: { fajr: 5, 'extra.asr': 1 } };
+  const draft: DayItems = { qada: { ...from.qada, 'extra.isha': 2 } };
+  assert.deepEqual(manualPatch(draft, from), { qada: { 'extra.isha': 2 } });
+  const undone: DayItems = { qada: { ...from.qada, 'extra.asr': 0 } };
+  assert.deepEqual(manualPatch(undone, from), { qada: { 'extra.asr': 0 } });
 });

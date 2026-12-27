@@ -247,8 +247,6 @@ export const catalogAr = {
   fastingHint: 'صيام التطوع اليوم',
   qadaSection: 'قضاء الفوائت',
   qadaHint: 'صلوات فائتة قضيتها في غير وقت الصلاة',
-  addQada: 'أضف صلاة مقضية',
-  removeQada: 'أنقص صلاة مقضية',
   miscSection: 'أذكار متنوعة',
   perItem: '+1 لكل عنصر',
   manualNote:
@@ -864,6 +862,11 @@ export const catalogAr = {
     finishes: (w: boolean) => (w ? 'تنتهين بإذن الله' : 'تنتهي بإذن الله'),
     extra: 'فوائت إضافية',
     extraHint: 'في غير وقت الصلاة',
+    addExtra: 'إضافة',
+    whichPrayer: 'أي صلاة قضيت؟',
+    unassigned: 'بلا تحديد',
+    mostLeft: 'الأكثر',
+    leftOf: (shown: string) => `الباقي ${shown}`,
     finishedTitle: 'أتممت ما فاتك',
     celebrateBody: (shown: string, n: number) =>
       `${shown} ${n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة'} قضيتها بفضل الله. تقبّل الله منك، وثبّتك على الصلاة.`,

@@ -6,10 +6,12 @@ import {
   perPrayer,
   planLength,
   qadaKey,
+  qadaPrayer,
   type DayItems,
   type FardKey,
   type FardStatus,
   type PerPrayer,
+  type QadaKey,
 } from '@good-heart/core';
 import { copy } from './copy';
 import type { QadaPlan } from './types';
@@ -130,13 +132,45 @@ export function readCount(text: string): number | null {
   return value <= REMAINING_MAX ? value : null;
 }
 
+/** One row in the extras sheet and in manual entry. */
+export type ExtraRow = { key: QadaKey; prayer: FardKey | null; count: number };
+
+/**
+ * The day's extra make-ups, a row for each prayer. An extra that an older
+ * version saved without a prayer has its own row first, and keeps it at 0.
+ */
+export function extraRows(
+  qada: DayItems['qada'],
+  opened: DayItems['qada'],
+): ExtraRow[] {
+  const unassigned = (qada?.extra ?? 0) > 0 || (opened?.extra ?? 0) > 0;
+  return EXTRA_KEYS.filter((key) => key !== 'extra' || unassigned).map(
+    (key) => ({ key, prayer: qadaPrayer(key), count: qada?.[key] ?? 0 }),
+  );
+}
+
+const EXTRA_KEYS: readonly QadaKey[] = [
+  'extra',
+  ...FARD_KEYS.map((prayer) => qadaKey('extra', prayer)),
+];
+
+/** Make-ups logged outside the prayers today. */
+export function extrasTotal(qada: DayItems['qada']): number {
+  return EXTRA_KEYS.reduce((sum, key) => sum + (qada?.[key] ?? 0), 0);
+}
+
 /**
  * What manual entry saves. Its draft can be older than the make-ups logged on
- * Today since, so it sends only the extra ones, and only when changed here.
+ * Today since, so it sends only the extra ones that were changed here.
  */
 export function manualPatch(draft: DayItems, from: DayItems): DayItems {
   const { qada, ...rest } = draft;
-  const extra = qada?.extra ?? 0;
-  if (extra === (from.qada?.extra ?? 0)) return rest;
-  return { ...rest, qada: { extra } };
+  const changed = EXTRA_KEYS.filter(
+    (key) => (qada?.[key] ?? 0) !== (from.qada?.[key] ?? 0),
+  );
+  if (changed.length === 0) return rest;
+  return {
+    ...rest,
+    qada: Object.fromEntries(changed.map((key) => [key, qada?.[key] ?? 0])),
+  };
 }

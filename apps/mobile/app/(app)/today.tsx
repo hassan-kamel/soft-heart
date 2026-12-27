@@ -306,10 +306,10 @@ export default function TodayScreen() {
           ))}
           <QadaCard
             plan={plan}
-            extra={day.items.qada?.extra ?? 0}
+            qada={day.items.qada}
             locked={locked}
             onOpen={() => router.push('/(app)/qada-plan')}
-            onSaveExtra={(n) => saveMadeUp({ extra: n })}
+            onSaveExtra={(key, count) => saveMadeUp({ [key]: count })}
           />
 
           {locked ? (

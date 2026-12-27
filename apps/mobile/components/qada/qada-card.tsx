@@ -1,21 +1,31 @@
-import { QADA_COUNT_MAX } from '@good-heart/core';
-import { colors, space, typeScale } from '@good-heart/design-system';
+import {
+  FARD_KEYS,
+  standsOut,
+  type DayItems,
+  type QadaKey,
+} from '@good-heart/core';
+import { colors, radius, space, typeScale } from '@good-heart/design-system';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { copy } from '../../lib/copy';
+import { copy, fardLabels } from '../../lib/copy';
 import { appFonts } from '../../lib/fonts';
 import { gregorian, groupedNumber } from '../../lib/format';
 import { hijriLong } from '../../lib/hijri';
 import { getLocale } from '../../lib/i18n/locale-store';
-import { qadaCardKind, qadaToday } from '../../lib/qada-view';
+import {
+  extrasTotal,
+  leftByPrayer,
+  qadaCardKind,
+  qadaToday,
+} from '../../lib/qada-view';
 import { textDirection, textStart } from '../../lib/rtl';
 import type { QadaPlan } from '../../lib/types';
 import { LeafGlyph } from '../brand';
 import { brandCardGradient } from '../gradient';
 import { Icon } from '../icons';
 import { PressableScale } from '../motion';
-import { CountStepper } from '../number-field';
 import { Card, ProgressBar } from '../ui';
-import { useSavedValue } from './use-saved-value';
+import { ExtrasSheet } from './extras-sheet';
 
 /** Both calendars for a stored date. */
 export function bothDates(date: string): { hijri: string; gregorian: string } {
@@ -28,22 +38,23 @@ export function bothDates(date: string): { hijri: string; gregorian: string } {
 /** The make-up plan on Today: today's share, what is left, and extras. */
 export function QadaCard({
   plan,
-  extra,
+  qada,
   locked,
   onOpen,
   onSaveExtra,
 }: {
   plan: QadaPlan | null | undefined;
-  /** Make-ups logged today outside the prayers. */
-  extra: number;
+  /** Today's make-ups. */
+  qada: DayItems['qada'];
   locked: boolean;
   onOpen: () => void;
-  onSaveExtra: (count: number) => Promise<unknown>;
+  onSaveExtra: (key: QadaKey, count: number) => Promise<unknown>;
 }) {
-  const [shownExtra, setExtra] = useSavedValue(extra, onSaveExtra);
+  const [picking, setPicking] = useState(false);
   const kind = qadaCardKind(plan);
   if (!plan || kind === 'hidden') return null;
   const finished = kind === 'finished';
+  const extras = extrasTotal(qada);
 
   return (
     <Card style={[styles.card, brandCardGradient]}>
@@ -84,16 +95,24 @@ export function QadaCard({
               {copy.qada.extraHint}
             </Text>
           </View>
-          <CountStepper
-            value={shownExtra}
-            min={0}
-            max={QADA_COUNT_MAX}
-            onChange={setExtra}
-            lessLabel={copy.onboarding.less(copy.qada.extra)}
-            moreLabel={copy.onboarding.more(copy.qada.extra)}
-          />
+          {extras > 0 ? <Text style={styles.extraCount}>{extras}</Text> : null}
+          <PressableScale
+            accessibilityRole="button"
+            accessibilityLabel={`${copy.qada.addExtra}${copy.comma}${copy.qada.extra}`}
+            onPress={() => setPicking(true)}
+            style={styles.add}
+          >
+            <Text style={styles.addLabel}>{copy.qada.addExtra}</Text>
+          </PressableScale>
         </View>
       )}
+      {picking && !locked ? (
+        <ExtrasSheet
+          qada={qada}
+          onSave={onSaveExtra}
+          onClose={() => setPicking(false)}
+        />
+      ) : null}
     </Card>
   );
 }
@@ -136,7 +155,37 @@ function Progress({ plan }: { plan: QadaPlan }) {
           </View>
         ) : null}
       </View>
+      <Tiles plan={plan} />
     </>
+  );
+}
+
+/** What is left of each prayer; the one well ahead of the others is tinted. */
+function Tiles({ plan }: { plan: QadaPlan }) {
+  const left = leftByPrayer(plan);
+  const most = standsOut(left, plan.pace ?? 0);
+  return (
+    <View style={styles.tiles}>
+      {FARD_KEYS.map((key) => {
+        const shown = groupedNumber(left[key]);
+        const said = [
+          fardLabels[key],
+          copy.qada.leftOf(shown),
+          key === most ? copy.qada.mostLeft : null,
+        ];
+        return (
+          <View
+            key={key}
+            accessible
+            accessibilityLabel={said.filter(Boolean).join(copy.comma)}
+            style={[styles.tile, key === most && styles.tileMost]}
+          >
+            <Text style={styles.tileName}>{fardLabels[key]}</Text>
+            <Text style={styles.tileCount}>{shown}</Text>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
@@ -208,6 +257,56 @@ const styles = StyleSheet.create({
     fontSize: 16,
     lineHeight: 30,
     ...textStart,
+  },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  tile: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.borderSoft,
+    borderRadius: radius.control,
+    borderWidth: 1,
+    flexGrow: 1,
+    minWidth: 44,
+    paddingVertical: 6,
+  },
+  tileMost: {
+    backgroundColor: colors.accentSoft,
+    borderColor: colors.brandBorder,
+  },
+  tileName: {
+    color: colors.muted,
+    fontFamily: appFonts.ui,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  tileCount: {
+    color: colors.text,
+    fontFamily: appFonts.uiBold,
+    fontSize: 15,
+    fontVariant: ['tabular-nums'],
+    lineHeight: 22,
+  },
+  extraCount: {
+    color: colors.text,
+    fontFamily: appFonts.uiBold,
+    fontSize: 20,
+    fontVariant: ['tabular-nums'],
+    lineHeight: 28,
+  },
+  add: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderColor: colors.accent,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingHorizontal: 18,
+  },
+  addLabel: {
+    color: colors.accent,
+    fontFamily: appFonts.uiBold,
+    fontSize: 14,
   },
   extra: {
     alignItems: 'center',

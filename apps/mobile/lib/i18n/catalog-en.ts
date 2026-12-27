@@ -239,8 +239,6 @@ export const catalogEn = {
   fastingHint: 'Voluntary fasting today',
   qadaSection: 'Make-up prayers',
   qadaHint: 'Missed prayers you made up outside prayer times',
-  addQada: 'Add a make-up prayer',
-  removeQada: 'Remove a make-up prayer',
   miscSection: 'Various adhkar',
   perItem: '+1 per item',
   manualNote:
@@ -832,6 +830,11 @@ export const catalogEn = {
     finishes: () => 'You finish, God willing',
     extra: 'Extra make-ups',
     extraHint: 'Outside the prayer times',
+    addExtra: 'Add',
+    whichPrayer: 'Which prayer did you make up?',
+    unassigned: 'Not specified',
+    mostLeft: 'Most left',
+    leftOf: (shown: string) => `${shown} left`,
     finishedTitle: 'You made them all up',
     celebrateBody: (shown: string, n: number) =>
       `${shown} ${n === 1 ? 'prayer' : 'prayers'} made up by the grace of Allah. May Allah accept them from you and keep you firm in prayer.`,

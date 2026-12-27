@@ -35,7 +35,7 @@ import {
   Segmented,
   Stepper,
 } from '../../components/ui';
-import { copy } from '../../lib/copy';
+import { copy, fardLabels } from '../../lib/copy';
 import {
   fardOptions,
   NIGHT_ACTS,
@@ -59,7 +59,7 @@ import {
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import { formatPoints, longDate } from '../../lib/format';
-import { manualPatch } from '../../lib/qada-view';
+import { extraRows, manualPatch } from '../../lib/qada-view';
 import { textStart } from '../../lib/rtl';
 
 export default function ManualCheckScreen() {
@@ -248,23 +248,40 @@ export default function ManualCheckScreen() {
                 );
               })}
 
-              <Card style={styles.rowCard}>
-                <View style={styles.rowText}>
+              <Card style={styles.stackCard}>
+                <View>
                   <Text style={styles.cardTitle}>{copy.qadaSection}</Text>
                   <Meta>
                     {copy.qadaHint} · {copy.qadaEach}
                   </Meta>
                 </View>
-                <Stepper
-                  value={draft.qada?.extra ?? 0}
-                  max={QADA_COUNT_MAX}
-                  disabled={locked}
-                  onChange={(n) =>
-                    edit({ ...draft, qada: { ...draft.qada, extra: n } })
-                  }
-                  increaseLabel={copy.addQada}
-                  decreaseLabel={copy.removeQada}
-                />
+                {extraRows(draft.qada, (dirty ? from : draft).qada).map(
+                  ({ key, prayer, count }) => {
+                    const name = prayer
+                      ? fardLabels[prayer]
+                      : copy.qada.unassigned;
+                    return (
+                      <View key={key} style={styles.qadaRow}>
+                        <Text style={[styles.cardTitle, styles.qadaName]}>
+                          {name}
+                        </Text>
+                        <Stepper
+                          value={count}
+                          max={QADA_COUNT_MAX}
+                          disabled={locked}
+                          onChange={(n) =>
+                            edit({
+                              ...draft,
+                              qada: { ...draft.qada, [key]: n },
+                            })
+                          }
+                          increaseLabel={copy.onboarding.more(name)}
+                          decreaseLabel={copy.onboarding.less(name)}
+                        />
+                      </View>
+                    );
+                  },
+                )}
               </Card>
             </View>
           </View>
@@ -470,6 +487,8 @@ const styles = StyleSheet.create({
   },
   rowText: { flex: 1, gap: 2, minWidth: 140 },
   stackCard: { gap: space.md, padding: 14 },
+  qadaRow: { alignItems: 'center', flexDirection: 'row', gap: space.md },
+  qadaName: { flex: 1 },
   nightRow: { gap: space.sm },
   divider: {
     borderColor: colors.borderSoft,
