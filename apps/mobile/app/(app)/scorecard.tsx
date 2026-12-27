@@ -212,14 +212,17 @@ export default function ScorecardScreen() {
   }
 
   const extrasDone = sunnah > 0;
+  // For a woman both places meet the full day; for a man only congregation.
+  const met = jamaahExpected
+    ? jamaah
+    : FARD_KEYS.filter((k) => jamaah.includes(k) || alone.includes(k));
+  const toImprove = jamaahExpected ? alone : [];
   const requirements = [
-    ...(jamaah.length
+    ...(met.length
       ? [
           {
             met: true,
-            text: copy.prayedInJamaah(
-              joinList(jamaah.map((k) => fardLabels[k])),
-            ),
+            text: copy.prayedInJamaah(joinList(met.map((k) => fardLabels[k]))),
           },
         ]
       : []),
@@ -227,7 +230,7 @@ export default function ScorecardScreen() {
       met: false,
       text: copy.prayerMissed(fardLabels[k]),
     })),
-    ...alone.map((k) => ({
+    ...toImprove.map((k) => ({
       met: false,
       text: copy.prayedAlone(fardLabels[k]),
     })),
@@ -377,7 +380,7 @@ export default function ScorecardScreen() {
                   </Chip>
                 </View>
                 <MilestoneProgress
-                  current={jamaahCount(day.items)}
+                  current={jamaahCount(day.items, jamaahExpected)}
                   target={5}
                   label={copy.jamaahPrayers}
                   requirements={requirements}

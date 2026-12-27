@@ -33,6 +33,7 @@ const sources = ['app', 'components', 'lib'].flatMap((d) =>
 const ARABIC_OK = new Set([
   'lib/i18n/catalog-ar.ts',
   'lib/i18n/catalog-en.ts', // the name of the Arabic language, on its button
+  'lib/i18n/woman-copy.ts', // a language file too
   'lib/hijri.ts', // month names for both languages
   'lib/sound-credits.ts', // the recorded phrases themselves
   'lib/local/days.ts', // stored exemption label, never shown

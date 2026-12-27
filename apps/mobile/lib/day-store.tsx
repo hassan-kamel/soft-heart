@@ -12,6 +12,7 @@ import { AppState } from 'react-native';
 import { createBackupScheduler } from './backup-scheduler';
 import { copy } from './copy';
 import { addDaysIso } from './format';
+import { setWomanCopy } from './i18n/woman-copy';
 import {
   LocalError,
   catchUp,
@@ -124,6 +125,7 @@ export function DayProvider({ children }: { children: ReactNode }) {
           () => null,
         );
         dayRef.current = day;
+        setWomanCopy(!me.jamaahExpected);
         setState((s) => ({
           ...s,
           day,

@@ -7,8 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { directionOf, type Locale } from '@good-heart/core';
-import { catalogAr, type CopyCatalog } from './catalog-ar';
-import { catalogEn } from './catalog-en';
+import type { CopyCatalog } from './catalog-ar';
 import {
   getLocale,
   hydrateLocale,
@@ -16,6 +15,7 @@ import {
   subscribeLocale,
 } from './locale-store';
 import { syncNativeDirection } from './native-direction';
+import { activeCatalog, subscribeWomanCopy } from './woman-copy';
 
 type LocaleContextValue = {
   locale: Locale;
@@ -26,10 +26,6 @@ type LocaleContextValue = {
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-function catalogFor(locale: Locale): CopyCatalog {
-  return locale === 'en' ? catalogEn : catalogAr;
-}
-
 /** Call once at root so the first paint uses stored/device locale. */
 hydrateLocale();
 
@@ -39,6 +35,10 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     getLocale,
     () => 'ar' as Locale,
   );
+  // Changes with the language, and with the wording for a woman.
+  const catalog = useSyncExternalStore(subscribeWomanCopy, () =>
+    activeCatalog(locale),
+  );
   const setLocale = useCallback((next: Locale) => {
     writeLocale(next);
     return { needsRestart: syncNativeDirection(next) };
@@ -47,10 +47,10 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
     () => ({
       locale,
       direction: directionOf(locale),
-      copy: catalogFor(locale),
+      copy: catalog,
       setLocale,
     }),
-    [locale, setLocale],
+    [locale, catalog, setLocale],
   );
   return (
     <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>
@@ -65,7 +65,7 @@ export function useLocale(): LocaleContextValue {
     return {
       locale,
       direction: directionOf(locale),
-      copy: catalogFor(locale),
+      copy: activeCatalog(locale),
       setLocale: (next) => {
         writeLocale(next);
         return { needsRestart: syncNativeDirection(next) };

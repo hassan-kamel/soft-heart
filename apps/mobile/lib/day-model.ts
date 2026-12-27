@@ -152,8 +152,12 @@ export function missedPrayers(items: DayItems): FardKey[] {
   return FARD_KEYS.filter((key) => items.fard?.[key] === 'missed');
 }
 
-export function jamaahCount(items: DayItems): number {
-  return FARD_KEYS.filter((key) => items.fard?.[key] === 'jamaah').length;
+/** Prayers that count for the full day: on time, and in jamaah if expected. */
+export function jamaahCount(items: DayItems, jamaahExpected: boolean): number {
+  return FARD_KEYS.filter((key) => {
+    const status = items.fard?.[key];
+    return status === 'jamaah' || (!jamaahExpected && status === 'alone');
+  }).length;
 }
 
 export function setFard(
