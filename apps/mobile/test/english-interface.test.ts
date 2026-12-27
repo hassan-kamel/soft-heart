@@ -98,3 +98,20 @@ test('every level and garden stage has a name in both languages', () => {
     assert.match(copy.gardenStageNames[s.id], /^[A-Z][a-z ]+$/i);
   }
 });
+
+test('the long date reads the same on an iPhone, which adds a comma', () => {
+  const real = Object.getOwnPropertyDescriptor(
+    Intl.DateTimeFormat.prototype,
+    'format',
+  )!;
+  Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', {
+    configurable: true,
+    get: () => () => '1 أغسطس، 2033',
+  });
+  try {
+    setLocale('ar');
+    assert.equal(format.gregorian('2033-08-01'), '1 أغسطس 2033');
+  } finally {
+    Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', real);
+  }
+});

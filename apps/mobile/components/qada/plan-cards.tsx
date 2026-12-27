@@ -2,7 +2,6 @@ import {
   QADA_LIMITS,
   QADA_PACES,
   planFinish,
-  planLength,
   type Gender,
 } from '@good-heart/core';
 import { colors, radius, space } from '@good-heart/design-system';
@@ -14,6 +13,7 @@ import { gregorian } from '../../lib/format';
 import { haptic } from '../../lib/haptics';
 import { hijriLong } from '../../lib/hijri';
 import { getLocale } from '../../lib/i18n/locale-store';
+import { lengthText } from '../../lib/qada-view';
 import { textDirection, textStart } from '../../lib/rtl';
 import { PressableScale } from '../motion';
 import { CountStepper } from '../number-field';
@@ -32,9 +32,8 @@ type PlanFacts = {
 /** What a pace leads to, ready to show. */
 export function describePace(facts: PlanFacts, pace: number) {
   const { days, date } = planFinish({ ...facts, pace });
-  const { years, months } = planLength(days);
   return {
-    length: copy.planLengthText(years, months),
+    length: lengthText(days),
     perDay: copy.qada.perDay(copy.qadaCount(pace * PRAYERS)),
     hijri: hijriLong(date, getLocale()),
     gregorian: copy.gregorianEra(gregorian(date)),

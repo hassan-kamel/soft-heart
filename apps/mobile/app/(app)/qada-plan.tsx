@@ -1,5 +1,4 @@
 import { colors, elevation, space, typeScale } from '@good-heart/design-system';
-import { planLength } from '@good-heart/core';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -24,7 +23,12 @@ import { copy } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import { groupedNumber } from '../../lib/format';
-import { REMAINING_MAX, readCount } from '../../lib/qada-view';
+import {
+  REMAINING_MAX,
+  latinDigits,
+  lengthText,
+  readCount,
+} from '../../lib/qada-view';
 import { textDirection, textStart } from '../../lib/rtl';
 import type { QadaPlan } from '../../lib/types';
 
@@ -122,7 +126,6 @@ function EndCard({ plan }: { plan: QadaPlan }) {
   const date = finish?.date ?? finishedDate;
   if (!date) return null;
   const { hijri, gregorian } = bothDates(date);
-  const { years, months } = planLength(finish?.days ?? 0);
   return (
     <Card style={styles.end}>
       <Text style={[styles.label, textDirection()]}>
@@ -134,7 +137,7 @@ function EndCard({ plan }: { plan: QadaPlan }) {
       <Text style={[styles.gregorian, textDirection()]}>{gregorian}</Text>
       {finish ? (
         <Text style={[styles.length, textDirection()]}>
-          {copy.qada.lengthLeft(copy.planLengthText(years, months))}
+          {copy.qada.lengthLeft(lengthText(finish.days))}
         </Text>
       ) : null}
     </Card>
@@ -265,7 +268,7 @@ function CorrectSheet({
       <Field
         label={copy.qada.correctHint(groupedNumber(REMAINING_MAX))}
         value={text}
-        onChangeText={setText}
+        onChangeText={(typed) => setText(latinDigits(typed))}
         keyboardType="number-pad"
         maxLength={7}
         selectTextOnFocus

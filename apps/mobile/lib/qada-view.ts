@@ -2,8 +2,10 @@ import {
   QADA_COUNT_MAX,
   FARD_KEYS,
   isPrayed,
+  planLength,
   type FardStatus,
 } from '@good-heart/core';
+import { copy } from './copy';
 import type { QadaPlan } from './types';
 
 /** What Today shows of the make-up plan, decided apart from the screens. */
@@ -73,12 +75,23 @@ export function profileQadaEntry(
 /** The most a person can say is left: 100 years of five prayers a day. */
 export const REMAINING_MAX = 200_000;
 
+/** How long the plan takes: days within the first month, then months and years. */
+export function lengthText(days: number): string {
+  if (days < 30) return copy.daysCount(days);
+  const { years, months } = planLength(days);
+  return copy.planLengthText(years, months);
+}
+
+/** Digits from an Arabic or Persian keyboard as 0 to 9; the rest unchanged. */
+export function latinDigits(text: string): string {
+  return text
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
 /** A whole number as typed, in either set of digits, or null. */
 export function readCount(text: string): number | null {
-  const digits = text
-    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
-    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
-    .replace(/[\s,\u060c\u066c]/g, '');
+  const digits = latinDigits(text).replace(/[\s,\u060c\u066c]/g, '');
   if (!/^\d+$/.test(digits)) return null;
   const value = Number(digits);
   return value <= REMAINING_MAX ? value : null;

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { FardStatus } from '@good-heart/core';
+import { setLocale } from '../lib/i18n/locale-store';
 import { createLatestSave } from '../lib/latest-save';
 import {
+  latinDigits,
+  lengthText,
   profileQadaEntry,
   qadaButton,
   qadaCardKind,
@@ -159,4 +162,26 @@ test('a corrected total is read in either set of digits', () => {
   assert.equal(readCount('0'), 0);
   for (const bad of ['', '-5', '1.5', 'abc', '200001'])
     assert.equal(readCount(bad), null, bad);
+});
+
+test('a plan that ends within a month counts its days', () => {
+  assert.deepEqual([1, 2, 3, 10, 11, 29].map(lengthText), [
+    'يوم واحد',
+    'يومان',
+    '3 أيام',
+    '10 أيام',
+    '11 يومًا',
+    '29 يومًا',
+  ]);
+  assert.equal(lengthText(30), 'شهر');
+  assert.equal(lengthText(803), 'سنتان وشهران');
+  setLocale('en');
+  assert.equal(lengthText(1), '1 day');
+  assert.equal(lengthText(5), '5 days');
+  assert.equal(lengthText(241), '8 months');
+  setLocale('ar');
+});
+
+test('typed digits show as 0 to 9', () => {
+  assert.equal(latinDigits('\u0661\u06f2 3'), '12 3');
 });
