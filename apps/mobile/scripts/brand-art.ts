@@ -43,9 +43,9 @@ function placed(scale: number, art: string) {
 const svg = (defs: string, art: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${IMAGE_SIZE}" height="${IMAGE_SIZE}" viewBox="0 0 24 24"><defs>${defs}</defs>${art}</svg>`;
 
-const ON_TILE = 0.66;
+const ON_TILE = 0.78;
 // Android shows the middle 72 of its 108-wide layers, then cuts a shape.
-const ON_ANDROID = (0.58 * 72) / 108;
+const ON_ANDROID = (0.7 * 72) / 108;
 
 export const BRAND_IMAGES = {
   'icon.png': svg(TILE + leafFill(GREEN), TILE_FILL + leaf(ON_TILE, '#FFFFFF')),
