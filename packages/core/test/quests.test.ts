@@ -77,7 +77,7 @@ test('evaluate covers every quest criteria against day items', () => {
   assert.equal(evaluate({ type: 'kahf' }, { quran: { kahf: true } }), true);
   assert.equal(evaluate({ type: 'nafl_fast' }, { fasting: 'unplanned' }), true);
   assert.equal(
-    evaluate({ type: 'qada_backlog', min: 5 }, { qadaBacklog: 5 }),
+    evaluate({ type: 'qada_backlog', min: 5 }, { qada: { extra: 5 } }),
     true,
   );
 });

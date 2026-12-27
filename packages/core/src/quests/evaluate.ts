@@ -1,4 +1,4 @@
-import { FARD_KEYS, type DayItems } from '../scoring/config.js';
+import { FARD_KEYS, qadaTotal, type DayItems } from '../scoring/config.js';
 import type { QuestCriteria } from './templates.js';
 
 /** Pure quest evaluation against day items. */
@@ -31,6 +31,6 @@ export function evaluate(criteria: QuestCriteria, items: DayItems): boolean {
     case 'nafl_fast':
       return items.fasting === 'planned' || items.fasting === 'unplanned';
     case 'qada_backlog':
-      return (items.qadaBacklog ?? 0) >= criteria.min;
+      return qadaTotal(items) >= criteria.min;
   }
 }

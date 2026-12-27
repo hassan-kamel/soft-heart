@@ -238,7 +238,7 @@ export const catalogEn = {
   fasting: 'Voluntary fast',
   fastingHint: 'Voluntary fasting today',
   qadaSection: 'Make-up prayers',
-  qadaHint: 'Past missed prayers you made up today, up to 5',
+  qadaHint: 'Missed prayers you made up outside prayer times',
   addQada: 'Add a make-up prayer',
   removeQada: 'Remove a make-up prayer',
   miscSection: 'Various adhkar',
@@ -649,7 +649,7 @@ export const catalogEn = {
   questionMark: '?',
   prayersLogged: (n: number) => `${n} of 5 prayers`,
   prayerStatusLabel: (prayer: string) => `${prayer} status`,
-  qadaEach: '+3 each',
+  qadaEach: '+3 for the first 5 a day',
   miscEach: '+1 each',
   quranRungs: {
     1: 'A page a day',

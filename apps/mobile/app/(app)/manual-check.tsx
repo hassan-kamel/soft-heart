@@ -9,6 +9,7 @@ import {
   DAILY_CEILING,
   FARD_KEYS,
   MISC_ADHKAR_KEYS,
+  QADA_COUNT_MAX,
   computeScore,
   type DayItems,
   type QuranTierPages,
@@ -59,8 +60,6 @@ import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import { formatPoints, longDate } from '../../lib/format';
 import { textStart } from '../../lib/rtl';
-
-const QADA_MAX = 5;
 
 export default function ManualCheckScreen() {
   const { day, me, loading, save } = useDay();
@@ -253,10 +252,12 @@ export default function ManualCheckScreen() {
                   </Meta>
                 </View>
                 <Stepper
-                  value={draft.qadaBacklog ?? 0}
-                  max={QADA_MAX}
+                  value={draft.qada?.extra ?? 0}
+                  max={QADA_COUNT_MAX}
                   disabled={locked}
-                  onChange={(n) => edit({ ...draft, qadaBacklog: n })}
+                  onChange={(n) =>
+                    edit({ ...draft, qada: { ...draft.qada, extra: n } })
+                  }
                   increaseLabel={copy.addQada}
                   decreaseLabel={copy.removeQada}
                 />

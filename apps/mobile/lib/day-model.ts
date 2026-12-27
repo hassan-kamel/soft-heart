@@ -3,6 +3,7 @@ import {
   MISC_ADHKAR_KEYS,
   fardScorePoints,
   plannedActScore,
+  qadaTotal,
   type DayItems,
   type FardKey,
   type FardStatus,
@@ -254,7 +255,7 @@ export function actCount(items: DayItems): number {
   if ((items.quran?.hifzHalfPages ?? 0) > 0) count += 1;
   count += miscCount(items);
   if (items.fasting === 'planned' || items.fasting === 'unplanned') count += 1;
-  if ((items.qadaBacklog ?? 0) > 0) count += 1;
+  if (qadaTotal(items) > 0) count += 1;
   return count;
 }
 

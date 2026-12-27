@@ -1,12 +1,14 @@
 import {
   FARD_KEYS,
   MISC_ADHKAR_KEYS,
+  QADA_KEYS,
   SUNNAH_KEYS,
   type DayItems,
   type FardKey,
   type FardStatus,
   type MiscAdhkarKey,
   type PlannedStatus,
+  type QadaKey,
   type SunnahKey,
 } from '../scoring/config.js';
 
@@ -102,12 +104,11 @@ export function flattenDayItems(items: DayItems): DayItemRow[] {
     });
   }
 
-  if (items.qadaBacklog != null) {
-    rows.push({
-      actKey: 'qada.backlog',
-      outcome: { count: items.qadaBacklog },
-      points: 0,
-    });
+  for (const key of QADA_KEYS) {
+    const count = items.qada?.[key];
+    if (count) {
+      rows.push({ actKey: `qada.${key}`, outcome: { count }, points: 0 });
+    }
   }
 
   return rows;
@@ -189,8 +190,15 @@ export function unflattenDayItems(rows: DayItemRow[]): DayItems {
       continue;
     }
 
-    if (actKey === 'qada.backlog') {
-      items.qadaBacklog = Number(data.count ?? 0);
+    if (actKey.startsWith('qada.')) {
+      const count = Number(data.count ?? 0);
+      if (count > 0) {
+        // Versions before the make-up plan stored one count, 'qada.backlog'.
+        const key =
+          actKey === 'qada.backlog' ? 'extra' : (actKey.slice(5) as QadaKey);
+        items.qada ??= {};
+        items.qada[key] = (items.qada[key] ?? 0) + count;
+      }
     }
   }
 
@@ -212,5 +220,6 @@ export function mergeDayItems(base: DayItems, patch: DayItems): DayItems {
     night: { ...base.night, ...patch.night },
     quran: { ...base.quran, ...patch.quran },
     misc: { ...base.misc, ...patch.misc },
+    qada: { ...base.qada, ...patch.qada },
   };
 }

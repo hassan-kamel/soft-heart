@@ -6,6 +6,7 @@ import {
   displayPercent,
   fardScorePoints,
   plannedActScore,
+  qadaTotal,
   type DayItems,
   type ScoreCtx,
 } from './config.js';
@@ -83,7 +84,7 @@ export function computeScore(items: DayItems, ctx: ScoreCtx): ScoreResult {
   const waiveFast = excuseWaivesFastingPenalty(ctx);
   const fasting = plannedActScore(items.fasting, waiveFast);
 
-  const qadaBacklog = Math.min(5, Math.max(0, items.qadaBacklog ?? 0)) * 3;
+  const qadaBacklog = Math.min(5, qadaTotal(items)) * 3;
 
   // Ceiling acts sum; fasting + qada backlog sit outside the ceiling but still
   // add to the raw total (spec: outside the ceiling).

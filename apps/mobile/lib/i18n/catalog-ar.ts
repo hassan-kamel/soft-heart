@@ -239,7 +239,7 @@ export const catalogAr = {
   fasting: 'صيام نافلة',
   fastingHint: 'صيام التطوع اليوم',
   qadaSection: 'قضاء الفوائت',
-  qadaHint: 'صلوات فائتة سابقة قضيتها اليوم، حتى 5',
+  qadaHint: 'صلوات فائتة قضيتها في غير وقت الصلاة',
   addQada: 'أضف صلاة مقضية',
   removeQada: 'أنقص صلاة مقضية',
   miscSection: 'أذكار متنوعة',
@@ -659,7 +659,7 @@ export const catalogAr = {
   questionMark: '؟',
   prayersLogged: (n: number) => `${n} من 5 صلوات`,
   prayerStatusLabel: (prayer: string) => `حالة صلاة ${prayer}`,
-  qadaEach: 'كل صلاة +3',
+  qadaEach: '+3 لأول 5 في اليوم',
   miscEach: 'كل ذكر +1',
   quranRungs: {
     1: 'صفحة كل يوم',
