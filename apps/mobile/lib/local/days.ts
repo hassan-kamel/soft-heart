@@ -10,7 +10,6 @@ import {
   isFutureDate,
   isPerfect,
   isValidCivilDate,
-  levelFor,
   localDateString,
   mergeDayItems,
   unflattenDayItems,
@@ -311,6 +310,9 @@ export async function patchDayItems(
   const parsed = dayItemsSchema.safeParse(patch);
   if (!parsed.success) throw new LocalError(400, 'invalid_items');
 
+  // The highest level reached so far, so each level is announced only once.
+  const levelBefore = (await readJourneyRow(ctx.db))?.max_level ?? 1;
+
   const saved = await ctx.db.transaction(async (tx) => {
     const day = await ensureDayRow(tx, ctx, profile, date);
     if (day.locked_at) throw dayLocked();
@@ -388,10 +390,6 @@ export async function patchDayItems(
     );
 
     await refreshJourneyProgress(tx, ctx.now());
-    const progress = await readJourneyRow(tx);
-    const totalXp = progress?.total_xp ?? xpEarned;
-    const previousLevel = levelFor(Math.max(0, totalXp - xpEarned));
-    const newLevel = levelFor(totalXp);
 
     const result: DayPatchResult = {
       date,
@@ -406,8 +404,6 @@ export async function patchDayItems(
       xpDelta: xpEarned,
       questsCompleted: questResult.completedKeys,
     };
-    if (newLevel > previousLevel)
-      result.levelUp = { from: previousLevel, to: newLevel };
     if (sctx.exemptionActive === true) result.ownerExemption = 'إعفاء شرعي';
     return result;
   });
@@ -423,14 +419,10 @@ export async function patchDayItems(
       // Badges are a reward layer: a failure never fails the save.
     }
   }
-  if (badges.xpAwarded > 0) {
-    const total = (await readJourneyRow(ctx.db))?.total_xp ?? 0;
-    const before = levelFor(
-      Math.max(0, total - saved.xpDelta - badges.xpAwarded),
-    );
-    const after = levelFor(total);
-    if (after > before) saved.levelUp = { from: before, to: after };
-    else delete saved.levelUp;
+  // Read after the badges: their XP can be what tips the level.
+  const levelAfter = (await readJourneyRow(ctx.db))?.max_level ?? 1;
+  if (levelAfter > levelBefore) {
+    saved.levelUp = { from: levelBefore, to: levelAfter };
   }
   return {
     ...saved,
