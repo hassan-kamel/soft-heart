@@ -1,6 +1,6 @@
 import { isValidCivilDate, localDateString } from '@good-heart/core';
 import type { LocalContext } from './context';
-import { SCHEMA_VERSION, V1_TABLES, type V1TableName } from './db/migrations';
+import { ALL_TABLES, SCHEMA_VERSION, type TableName } from './db/migrations';
 import type { SqlDb, SqlParam } from './db/types';
 
 export const BACKUP_FORMAT = 'qalb-saleem-backup';
@@ -12,7 +12,7 @@ export type Backup = {
   formatVersion: 1;
   schemaVersion: number;
   exportedAt: string;
-  tables: Record<V1TableName, BackupRow[]>;
+  tables: Record<TableName, BackupRow[]>;
 };
 
 export type BackupSummary = {
@@ -48,8 +48,8 @@ export async function isEmptyInstall(ctx: LocalContext): Promise<boolean> {
 
 /** Every row of every table, exemptions included. */
 export async function exportBackup(ctx: LocalContext): Promise<Backup> {
-  const tables = {} as Record<V1TableName, BackupRow[]>;
-  for (const table of V1_TABLES) {
+  const tables = {} as Record<TableName, BackupRow[]>;
+  for (const table of ALL_TABLES) {
     tables[table] = await ctx.db.all<BackupRow>(`SELECT * FROM ${table}`);
   }
   return {
@@ -82,6 +82,7 @@ const DATE_COLUMNS = new Set([
   'period_start',
   'award_date',
   'earned_on',
+  'finished_date',
 ]);
 
 function validTimeZone(zone: string): boolean {
@@ -144,7 +145,9 @@ export function parseBackup(json: string): ParsedBackup {
   const tables = file.tables as Record<string, unknown> | undefined;
   if (typeof tables !== 'object' || tables === null)
     return { ok: false, reason: 'invalid_shape' };
-  for (const table of V1_TABLES) {
+  // Version 1 had no make-up plan: restoring one starts the questions.
+  if (file.schemaVersion === 1) tables.qada_plan = [];
+  for (const table of ALL_TABLES) {
     const rows = tables[table];
     if (
       !Array.isArray(rows) ||
@@ -154,7 +157,10 @@ export function parseBackup(json: string): ParsedBackup {
       return { ok: false, reason: 'invalid_shape' };
     }
   }
-  if ((tables.profile as unknown[]).length > 1)
+  if (
+    (tables.profile as unknown[]).length > 1 ||
+    (tables.qada_plan as unknown[]).length > 1
+  )
     return { ok: false, reason: 'invalid_shape' };
   const backup = file as unknown as Backup;
   const dates = backup.tables.days
@@ -172,7 +178,7 @@ export function parseBackup(json: string): ParsedBackup {
   };
 }
 
-async function columnsOf(db: SqlDb, table: V1TableName): Promise<Set<string>> {
+async function columnsOf(db: SqlDb, table: TableName): Promise<Set<string>> {
   const cols = await db.all<{ name: string }>(`PRAGMA table_info(${table})`);
   return new Set(cols.map((c) => c.name));
 }
@@ -186,10 +192,10 @@ export async function importBackup(
   backup: Backup,
 ): Promise<void> {
   await ctx.db.transaction(async (tx) => {
-    for (const table of [...V1_TABLES].reverse()) {
+    for (const table of [...ALL_TABLES].reverse()) {
       await tx.run(`DELETE FROM ${table}`);
     }
-    for (const table of V1_TABLES) {
+    for (const table of ALL_TABLES) {
       const known = await columnsOf(tx, table);
       for (const row of backup.tables[table]) {
         const cols = Object.keys(row);

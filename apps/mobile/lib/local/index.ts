@@ -21,7 +21,7 @@ import {
   sealPriorDays,
 } from './days';
 import { openExpoDb } from './db/expo';
-import { migrate, V1_TABLES } from './db/migrations';
+import { ALL_TABLES, migrate } from './db/migrations';
 import { getGarden } from './garden';
 import { getHistory } from './history';
 import { defaultDayWriteHooks } from './hooks';
@@ -106,7 +106,7 @@ export async function eraseAllData(): Promise<void> {
   // before writing, so it can never copy the emptied data over the folder.
   await saveFolderState(null);
   await ctx.db.transaction(async (tx) => {
-    for (const table of [...V1_TABLES].reverse())
+    for (const table of [...ALL_TABLES].reverse())
       await tx.run(`DELETE FROM ${table}`);
   });
 }

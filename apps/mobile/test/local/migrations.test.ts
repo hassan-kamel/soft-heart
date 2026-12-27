@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  ALL_TABLES,
   migrate,
   SCHEMA_VERSION,
-  V1_TABLES,
 } from '../../lib/local/db/migrations';
 import { openNodeDb } from '../helpers/node-db';
 
-test('migrate creates every v1 table', async () => {
+test('migrate creates every table', async () => {
   const db = openNodeDb();
   await migrate(db);
   const rows = await db.all<{ name: string }>(
@@ -20,13 +20,14 @@ test('migrate creates every v1 table', async () => {
     'journey_progress',
     'prayer_exemptions',
     'profile',
+    'qada_plan',
     'streak_freezes',
     'transcripts',
     'user_badges',
     'user_quests',
     'xp_ledger',
   ]);
-  assert.deepEqual([...V1_TABLES].sort(), rows.map((r) => r.name).sort());
+  assert.deepEqual([...ALL_TABLES].sort(), rows.map((r) => r.name).sort());
 });
 
 test('migrate is idempotent', async () => {
@@ -35,7 +36,7 @@ test('migrate is idempotent', async () => {
   await migrate(db);
   const row = await db.get<{ user_version: number }>('PRAGMA user_version');
   assert.equal(row?.user_version, SCHEMA_VERSION);
-  assert.equal(SCHEMA_VERSION, 1);
+  assert.equal(SCHEMA_VERSION, 2);
 });
 
 test('transaction rolls back on throw', async () => {
@@ -54,4 +55,20 @@ test('transaction rolls back on throw', async () => {
     'SELECT count(*) AS n FROM excused_days',
   );
   assert.equal(row?.n, 0);
+});
+
+test('the plan table holds one plan with sensible values', async () => {
+  const db = openNodeDb();
+  await migrate(db);
+  const insert = (id: number, gender: string, pace: number | null) =>
+    db.run(
+      `INSERT INTO qada_plan (id, gender, age, puberty_age, committed_months,
+        prayers_before, estimate, pace, start_date, created_at, updated_at)
+       VALUES (?, ?, 28, 14, 36, 2, 12045, ?, '2026-12-27', 'now', 'now')`,
+      [id, gender, pace],
+    );
+  await assert.rejects(insert(1, 'other', 5));
+  await assert.rejects(insert(1, 'man', 21));
+  await insert(1, 'man', null);
+  await assert.rejects(insert(2, 'man', 5));
 });
