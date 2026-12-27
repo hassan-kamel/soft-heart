@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "expo start --port 8081",
     "typecheck": "tsc --noEmit",
-    "test": "tsx --test \"test/**/*.test.ts\""
+    "test": "tsx --test \"test/**/*.test.ts\"",
+    "brand:images": "tsx scripts/make-brand-images.ts"
   },
   "dependencies": {
     "@expo-google-fonts/beiruti": "0.4.1",
@@ -39,6 +40,7 @@
     "react-native-worklets": "0.10.1"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
     "@types/react": "19.2.14",
     "typescript": "6.0.3"
   }

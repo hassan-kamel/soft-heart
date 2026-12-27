@@ -5,13 +5,21 @@
     "scheme": "goodheart",
     "version": "0.0.1",
     "orientation": "portrait",
+    "icon": "./assets/brand/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "plugins": [
       "expo-router",
       "expo-secure-store",
       "expo-font",
-      "expo-splash-screen",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash.png",
+          "backgroundColor": "#F8FAFC",
+          "imageWidth": 170
+        }
+      ],
       "expo-sqlite",
       [
         "expo-location",
@@ -24,6 +32,11 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.goodheart.mobile",
+      "icon": {
+        "light": "./assets/brand/icon.png",
+        "dark": "./assets/brand/icon-dark.png",
+        "tinted": "./assets/brand/icon-tinted.png"
+      },
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -37,6 +50,11 @@
         "android.permission.USE_FINGERPRINT"
       ],
       "package": "app.goodheart.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/brand/android-leaf.png",
+        "backgroundImage": "./assets/brand/android-tile.png",
+        "monochromeImage": "./assets/brand/android-one-color.png"
+      },
       "allowBackup": false
     },
     "experiments": {

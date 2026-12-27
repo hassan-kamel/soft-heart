@@ -39,3 +39,9 @@ hook runs the same command, and CI runs it on every pull request.
 The database schema lives in `apps/mobile/lib/local/db/`. A schema change adds a migration that
 raises `SCHEMA_VERSION`, keeps old backups importable, and comes with tests that run on
 `node:sqlite`, so the same SQL is checked without a phone.
+
+## Icon and splash
+
+The pictures in `apps/mobile/assets/brand/` are drawn from the leaf in `apps/mobile/lib/leaf.ts`.
+Do not edit them by hand. After changing the leaf or `apps/mobile/scripts/brand-art.ts`, run
+`npm run brand:images -w @good-heart/mobile`. A test fails when the pictures are out of date.
