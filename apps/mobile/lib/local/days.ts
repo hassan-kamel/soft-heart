@@ -27,7 +27,7 @@ import type { SqlDb } from './db/types';
 import { newId } from './ids';
 import { readJourneyRow, refreshJourneyProgress } from './journey';
 import { readProfile, type ProfileState } from './profile';
-import { dropQadaSurplus, settleQadaPlan } from './qada-progress';
+import { settleQadaPlan, settleSurplus } from './qada-progress';
 
 /** Runs inside the day write; its XP entries count outside the soft cap. */
 export type QuestHook = (
@@ -202,7 +202,7 @@ export async function sealPriorDays(ctx: LocalContext): Promise<number> {
         'UPDATE days SET locked_at = ?, updated_at = ? WHERE id = ?',
         [now, now, day.id],
       );
-      await dropQadaSurplus(tx, day.date);
+      await settleSurplus(tx, day.date);
     });
   }
   await fillMissedDays(ctx, profile, today, now);

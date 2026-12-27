@@ -1,3 +1,4 @@
+import { perPrayer, spreadTotal } from '@good-heart/core';
 import { colors, elevation, space, typeScale } from '@good-heart/design-system';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
@@ -115,7 +116,7 @@ export default function QadaPlanScreen() {
         <PaceSheet plan={plan} pace={pace} onClose={() => setSheet(null)} />
       ) : null}
       {sheet === 'correct' ? (
-        <CorrectSheet remaining={remaining} onClose={() => setSheet(null)} />
+        <CorrectSheet plan={plan} onClose={() => setSheet(null)} />
       ) : null}
     </AppScreen>
   );
@@ -237,14 +238,14 @@ function PaceSheet({
 }
 
 function CorrectSheet({
-  remaining,
+  plan,
   onClose,
 }: {
-  remaining: number;
+  plan: QadaPlan;
   onClose: () => void;
 }) {
-  const { correctRemaining } = useDay();
-  const [text, setText] = useState(String(remaining));
+  const { correctPlan } = useDay();
+  const [text, setText] = useState(String(plan.remaining));
   const { busy, run, error } = useSheetSave(onClose);
   const count = readCount(text);
   return (
@@ -259,7 +260,9 @@ function CorrectSheet({
             busy={busy}
             disabled={count === null}
             onPress={() => {
-              if (count !== null) void run(() => correctRemaining(count));
+              if (count === null) return;
+              const left = perPrayer((key) => plan.byPrayer[key].left);
+              void run(() => correctPlan(spreadTotal(left, count)));
             }}
           />
         </>

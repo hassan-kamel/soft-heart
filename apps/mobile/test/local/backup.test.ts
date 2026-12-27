@@ -53,7 +53,7 @@ test('export then import into an empty db reproduces every table', async () => {
   const backup = await exportBackup(source);
   assert.equal(backup.format, 'qalb-saleem-backup');
   assert.equal(backup.formatVersion, 1);
-  assert.equal(backup.schemaVersion, 2);
+  assert.equal(backup.schemaVersion, 3);
 
   const parsed = parseBackup(JSON.stringify(backup));
   assert.ok(parsed.ok);
@@ -90,9 +90,9 @@ test('parseBackup rejects the wrong format', () => {
   assert.deepEqual(r, { ok: false, reason: 'wrong_format' });
 });
 
-test('parseBackup rejects schemaVersion 3', async () => {
+test('parseBackup rejects schemaVersion 4', async () => {
   const backup = await exportBackup(await makeCtx());
-  const r = parseBackup(JSON.stringify({ ...backup, schemaVersion: 3 }));
+  const r = parseBackup(JSON.stringify({ ...backup, schemaVersion: 4 }));
   assert.deepEqual(r, { ok: false, reason: 'newer_schema' });
 });
 
@@ -180,17 +180,48 @@ test('a version 1 backup clears a plan already on the phone', async () => {
   assert.deepEqual(await target.db.all('SELECT * FROM qada_plan'), []);
 });
 
+const CORRECTIONS = [
+  'fix_fajr',
+  'fix_dhuhr',
+  'fix_asr',
+  'fix_maghrib',
+  'fix_isha',
+];
+
 test('a version 2 backup brings its plan back', async () => {
   const source = await makeCtx();
   await seed(source);
   await seedPlan(source);
+  const backup = await exportBackup(source);
+  for (const column of CORRECTIONS) delete backup.tables.qada_plan[0]![column];
+  const parsed = parseBackup(JSON.stringify({ ...backup, schemaVersion: 2 }));
+  assert.ok(parsed.ok);
+  const target = await makeCtx();
+  await importBackup(target, parsed.backup);
+  const rows = await target.db.all<Record<string, unknown>>(
+    'SELECT * FROM qada_plan',
+  );
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows, await source.db.all('SELECT * FROM qada_plan'));
+  for (const column of CORRECTIONS) assert.equal(rows[0]?.[column], 0);
+});
+
+test('a version 3 backup comes back identical', async () => {
+  const source = await makeCtx();
+  await seed(source);
+  await seedPlan(source);
+  await source.db.run('UPDATE qada_plan SET fix_fajr = 7, fix_isha = -3');
+  await patchDayItems(
+    source,
+    '2026-12-04',
+    { qada: { 'dhuhr.fajr': 2, 'extra.isha': 1 } },
+    defaultDayWriteHooks,
+  );
   const parsed = parseBackup(JSON.stringify(await exportBackup(source)));
   assert.ok(parsed.ok);
   const target = await makeCtx();
   await importBackup(target, parsed.backup);
-  const rows = await target.db.all('SELECT * FROM qada_plan');
-  assert.equal(rows.length, 1);
-  assert.deepEqual(rows, await source.db.all('SELECT * FROM qada_plan'));
+  assert.deepEqual(await dump(target), await dump(source));
 });
 
 test('a version 2 file without its plan table is refused', async () => {

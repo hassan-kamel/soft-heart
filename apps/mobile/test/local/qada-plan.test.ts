@@ -1,15 +1,23 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DayItems, QadaAnswers } from '@good-heart/core';
+import {
+  FARD_KEYS,
+  QADA_KEYS,
+  perPrayer,
+  spreadTotal,
+  type DayItems,
+  type QadaAnswers,
+} from '@good-heart/core';
 import { getDay, patchDayItems } from '../../lib/local/days';
 import { defaultDayWriteHooks } from '../../lib/local/hooks';
 import { readProfile, updateProfile } from '../../lib/local/profile';
 import {
-  correctQadaRemaining,
+  correctQada,
   getQadaPlan,
   saveQadaAnswers,
   setQadaPace,
 } from '../../lib/local/qada-plan';
+import type { QadaPlan } from '../../lib/types';
 import { makeCtx, type TestCtx } from '../helpers/ctx';
 
 const man: QadaAnswers = {
@@ -31,6 +39,17 @@ const log = (ctx: TestCtx, items: DayItems) =>
     items,
     defaultDayWriteHooks,
   );
+
+const leftOf = (p: QadaPlan | null) =>
+  FARD_KEYS.map((key) => p?.byPrayer[key].left);
+
+/** Corrects the total only, as typing a new one in the sheet does. */
+async function correctTotal(ctx: TestCtx, total: number): Promise<QadaPlan> {
+  const plan = await getQadaPlan(ctx);
+  assert.ok(plan);
+  const left = perPrayer((key) => plan.byPrayer[key].left);
+  return correctQada(ctx, spreadTotal(left, total));
+}
 
 test('no answers yet', async () => {
   assert.equal(await getQadaPlan(await start()), null);
@@ -113,7 +132,7 @@ test('correcting the total holds after more make-ups', async () => {
   const ctx = await start();
   await saveQadaAnswers(ctx, man, 5);
   await log(ctx, { qada: { extra: 10 } });
-  assert.equal((await correctQadaRemaining(ctx, 500)).remaining, 500);
+  assert.equal((await correctTotal(ctx, 500)).remaining, 500);
   await log(ctx, { qada: { extra: 15 } });
   assert.equal((await getQadaPlan(ctx))?.remaining, 495);
 });
@@ -121,10 +140,10 @@ test('correcting the total holds after more make-ups', async () => {
 test('correcting to zero finishes the plan', async () => {
   const ctx = await start();
   await saveQadaAnswers(ctx, man, 5);
-  const p = await correctQadaRemaining(ctx, 0);
+  const p = await correctTotal(ctx, 0);
   assert.equal(p.finishedDate, '2026-12-27');
   assert.equal(p.finish, null);
-  const back = await correctQadaRemaining(ctx, 40);
+  const back = await correctTotal(ctx, 40);
   assert.equal(back.finishedDate, null);
   assert.equal(back.remaining, 40);
 });
@@ -133,7 +152,7 @@ test('answering again keeps the start date and what was made up', async () => {
   const ctx = await start();
   await saveQadaAnswers(ctx, man, 5);
   await log(ctx, { qada: { extra: 10 } });
-  await correctQadaRemaining(ctx, 500);
+  await correctTotal(ctx, 500);
   ctx.setNow('2027-01-10T10:00:00Z');
   const p = await saveQadaAnswers(ctx, man, 3);
   assert.equal(p.startDate, '2026-12-27');
@@ -144,7 +163,7 @@ test('answering again keeps the start date and what was made up', async () => {
 test('finishing, then a missed prayer brings the plan back', async () => {
   const ctx = await start();
   await saveQadaAnswers(ctx, man, 5);
-  await correctQadaRemaining(ctx, 5);
+  await correctTotal(ctx, 5);
   assert.equal((await log(ctx, { qada: { fajr: 4 } })).qadaFinished, undefined);
   assert.equal((await log(ctx, { qada: { fajr: 5 } })).qadaFinished, true);
   assert.equal((await getQadaPlan(ctx))?.finishedDate, '2026-12-27');
@@ -230,7 +249,7 @@ test("a closed day's breakdown adds up to its stored total", async () => {
 test('make-ups beyond what was left do not cancel a later missed prayer', async () => {
   const ctx = await start();
   await saveQadaAnswers(ctx, man, 5);
-  await correctQadaRemaining(ctx, 3);
+  await correctTotal(ctx, 3);
   await log(ctx, { qada: { extra: 20 } });
   // The same day the count can still be put right.
   await log(ctx, { qada: { extra: 2 } });
@@ -248,11 +267,96 @@ test('make-ups beyond what was left do not cancel a later missed prayer', async 
 test('correcting a mistaken "missed" is not finishing the plan again', async () => {
   const ctx = await start();
   await saveQadaAnswers(ctx, man, 5);
-  await correctQadaRemaining(ctx, 5);
+  await correctTotal(ctx, 5);
   assert.equal((await log(ctx, { qada: { fajr: 5 } })).qadaFinished, true);
   ctx.setNow('2027-01-10T10:00:00Z');
   await log(ctx, { fard: { isha: 'missed' } });
   const fixed = await log(ctx, { fard: { isha: 'alone' } });
   assert.equal(fixed.qadaFinished, undefined);
   assert.equal((await getQadaPlan(ctx))?.remaining, 0);
+});
+
+test('each make-up counts for its prayer', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 3);
+  await log(ctx, {
+    qada: { fajr: 3, 'dhuhr.fajr': 3, 'extra.isha': 2 },
+    fard: { asr: 'missed' },
+  });
+  const p = await getQadaPlan(ctx);
+  assert.deepEqual(leftOf(p), [2403, 2409, 2410, 2409, 2407]);
+  assert.equal(p?.remaining, 12_038);
+  assert.deepEqual(p?.byPrayer.fajr, { owed: 2409, madeUp: 6, left: 2403 });
+});
+
+test('correcting by prayer holds after more make-ups', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 3);
+  await log(ctx, { qada: { extra: 7 } });
+  const want = { fajr: 900, dhuhr: 0, asr: 40, maghrib: 0, isha: 60 };
+  const p = await correctQada(ctx, want);
+  assert.deepEqual(leftOf(p), [900, 0, 40, 0, 60]);
+  assert.equal(p.remaining, 1000);
+  await log(ctx, { qada: { fajr: 3 } });
+  assert.deepEqual(leftOf(await getQadaPlan(ctx)), [897, 0, 40, 0, 60]);
+});
+
+test('a miss after a surplus lands on its prayer', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 3);
+  await correctQada(ctx, { fajr: 1, dhuhr: 4, asr: 0, maghrib: 4, isha: 4 });
+  await log(ctx, { qada: { fajr: 4 } });
+  assert.deepEqual(leftOf(await getQadaPlan(ctx)), [0, 3, 0, 3, 3]);
+  // Until the day closes an undo still works.
+  await log(ctx, { qada: { fajr: 1 } });
+  assert.deepEqual(leftOf(await getQadaPlan(ctx)), [0, 4, 0, 4, 4]);
+  await log(ctx, { qada: { fajr: 4 } });
+  ctx.setNow('2026-12-28T10:00:00Z');
+  await log(ctx, { fard: { asr: 'missed' } });
+  assert.deepEqual(leftOf(await getQadaPlan(ctx)), [0, 3, 1, 3, 3]);
+});
+
+test('answering again splits evenly and keeps what was made up', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 3);
+  await log(ctx, { qada: { fajr: 3 } });
+  await correctQada(ctx, { fajr: 5, dhuhr: 5, asr: 5, maghrib: 5, isha: 5 });
+  const p = await saveQadaAnswers(ctx, man, 3);
+  assert.deepEqual(leftOf(p), [2406, 2409, 2409, 2409, 2409]);
+});
+
+test('the five always add up to what is left', async () => {
+  // The same days on every run.
+  let seed = 11;
+  const upTo = (n: number) => {
+    seed = (seed * 48_271) % 2_147_483_647;
+    return seed % n;
+  };
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 3);
+  await correctTotal(ctx, 60);
+  for (let day = 0; day < 60; day++) {
+    ctx.setNow(new Date(Date.UTC(2026, 11, 27 + day, 10)).toISOString());
+    for (let tap = 0; tap < 3; tap++) {
+      const key = QADA_KEYS[upTo(QADA_KEYS.length)]!;
+      const prayer = FARD_KEYS[upTo(5)]!;
+      // A smaller count than before is an undo.
+      await log(ctx, {
+        qada: { [key]: upTo(5) },
+        fard: { [prayer]: upTo(2) ? 'missed' : 'alone' },
+      });
+      if (upTo(20) === 0)
+        await correctQada(
+          ctx,
+          perPrayer(() => upTo(12)),
+        );
+      const p = await getQadaPlan(ctx);
+      const left = leftOf(p).map((n) => n ?? NaN);
+      assert.equal(
+        left.reduce((sum, n) => sum + n, 0),
+        p?.remaining,
+      );
+      assert.ok(left.every((n) => n >= 0));
+    }
+  }
 });

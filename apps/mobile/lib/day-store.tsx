@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { QadaAnswers } from '@good-heart/core';
+import type { PerPrayer, QadaAnswers } from '@good-heart/core';
 import { AppState } from 'react-native';
 import { createBackupScheduler } from './backup-scheduler';
 import { copy } from './copy';
@@ -17,7 +17,7 @@ import { setWomanCopy } from './i18n/woman-copy';
 import {
   LocalError,
   catchUp,
-  correctQadaRemaining,
+  correctQada,
   fetchDay,
   fetchJourney,
   fetchMe,
@@ -63,7 +63,7 @@ type DayStore = DayState & {
   /** Stores the answers to the questions; a null pace when nothing is owed. */
   savePlan: (answers: QadaAnswers, pace: number | null) => Promise<QadaPlan>;
   setPace: (pace: number) => Promise<QadaPlan>;
-  correctRemaining: (remaining: number) => Promise<QadaPlan>;
+  correctPlan: (left: PerPrayer) => Promise<QadaPlan>;
 };
 
 const DayContext = createContext<DayStore | null>(null);
@@ -223,8 +223,8 @@ export function DayProvider({ children }: { children: ReactNode }) {
     (pace: number) => changePlan(() => setQadaPace(pace)),
     [changePlan],
   );
-  const correctRemaining = useCallback(
-    (remaining: number) => changePlan(() => correctQadaRemaining(remaining)),
+  const correctPlan = useCallback(
+    (left: PerPrayer) => changePlan(() => correctQada(left)),
     [changePlan],
   );
 
@@ -250,9 +250,9 @@ export function DayProvider({ children }: { children: ReactNode }) {
       clearLastSave,
       savePlan,
       setPace,
-      correctRemaining,
+      correctPlan,
     }),
-    [state, refresh, save, clearLastSave, savePlan, setPace, correctRemaining],
+    [state, refresh, save, clearLastSave, savePlan, setPace, correctPlan],
   );
 
   return <DayContext.Provider value={value}>{children}</DayContext.Provider>;

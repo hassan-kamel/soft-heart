@@ -5,6 +5,7 @@ import type {
   FardStatus,
   GardenStageId,
   JourneyStageId,
+  PrayerNumbers,
   QadaAnswers,
 } from '@good-heart/core';
 
@@ -49,6 +50,8 @@ export type QadaPlan = QadaAnswers & {
   /** Prayers marked missed since the plan started. */
   missed: number;
   remaining: number;
+  /** The five `left` always add up to `remaining`. */
+  byPrayer: Record<FardKey, PrayerNumbers>;
   /** null without a pace, or when nothing is left. */
   finish: { days: number; date: string } | null;
 };
