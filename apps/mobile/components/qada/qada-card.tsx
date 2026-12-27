@@ -108,6 +108,7 @@ export function QadaCard({
       )}
       {picking && !locked ? (
         <ExtrasSheet
+          plan={plan}
           qada={qada}
           onSave={onSaveExtra}
           onClose={() => setPicking(false)}

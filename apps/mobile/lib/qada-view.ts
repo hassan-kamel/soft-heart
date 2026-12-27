@@ -15,6 +15,7 @@ import {
   type QadaKey,
 } from '@good-heart/core';
 import { copy } from './copy';
+import { groupedNumber } from './format';
 import type { QadaPlan } from './types';
 
 /** What Today shows of the make-up plan, decided apart from the screens. */
@@ -131,6 +132,11 @@ export function readCount(text: string): number | null {
   if (!/^\d+$/.test(digits)) return null;
   const value = Number(digits);
   return value <= REMAINING_MAX ? value : null;
+}
+
+/** «الباقي 2,349», or «أتممتها» when nothing is left. */
+export function leftText(left: number): string {
+  return left > 0 ? copy.qada.leftOf(groupedNumber(left)) : copy.qada.allMade;
 }
 
 /** The correction sheet: a total and five prayers that follow each other. */

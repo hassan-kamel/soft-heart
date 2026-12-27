@@ -4,7 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { copy, fardLabels } from '../../lib/copy';
 import { appFonts } from '../../lib/fonts';
 import { groupedNumber } from '../../lib/format';
-import { leftByPrayer } from '../../lib/qada-view';
+import { leftByPrayer, leftText } from '../../lib/qada-view';
 import { textDirection, textStart } from '../../lib/rtl';
 import type { QadaPlan } from '../../lib/types';
 import { Card, Chip, ProgressBar } from '../ui';
@@ -33,11 +33,19 @@ function Line({
   const { owed, madeUp, left } = plan.byPrayer[prayer];
   const finished = left === 0;
   const name = fardLabels[prayer];
-  const said = finished
-    ? copy.qada.allMade
-    : copy.qada.leftOf(groupedNumber(left));
+  const said = leftText(left);
+  const made =
+    owed > 0
+      ? copy.qada.madeOf(groupedNumber(madeUp), groupedNumber(owed))
+      : null;
   return (
-    <View style={styles.line}>
+    <View
+      accessible
+      accessibilityLabel={[name, most ? copy.qada.mostLeft : null, said, made]
+        .filter(Boolean)
+        .join(copy.comma)}
+      style={styles.line}
+    >
       <View style={styles.head}>
         <View style={styles.who}>
           <Text style={[styles.name, textDirection()]}>{name}</Text>
@@ -54,11 +62,7 @@ function Line({
         height={8}
         label={name}
       />
-      {owed > 0 ? (
-        <Text style={[styles.made, textDirection()]}>
-          {copy.qada.madeOf(groupedNumber(madeUp), groupedNumber(owed))}
-        </Text>
-      ) : null}
+      {made ? <Text style={[styles.made, textDirection()]}>{made}</Text> : null}
     </View>
   );
 }

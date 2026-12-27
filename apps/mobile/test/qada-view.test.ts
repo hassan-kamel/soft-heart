@@ -19,6 +19,7 @@ import {
   extraRows,
   extrasTotal,
   latinDigits,
+  leftText,
   lengthText,
   madeUpWith,
   openCorrection,
@@ -348,4 +349,9 @@ test('a correction that cannot be read is not saved', () => {
   assert.equal(readCorrection(typeTotal(opened, '200001')), null);
   assert.equal(readCorrection(typePrayer(opened, 'asr', '200000')), null);
   assert.equal(readCorrection(typeTotal(opened, '\u0660'))?.isha, 0);
+});
+
+test('a prayer says what is left, or that it is all made up', () => {
+  assert.equal(leftText(2349), 'الباقي 2,349');
+  assert.equal(leftText(0), 'أتممتها');
 });
