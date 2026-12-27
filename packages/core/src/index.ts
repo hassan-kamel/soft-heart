@@ -295,3 +295,17 @@ export {
   mergeDayItems,
   type DayItemRow,
 } from './days/day-items-mapper.js';
+
+// Make-up plan
+export {
+  DEFAULT_PUBERTY_AGE,
+  QADA_LIMITS,
+  QADA_PACES,
+  estimateOwed,
+  maxCommittedMonths,
+  planFinish,
+  planLength,
+  qadaRemaining,
+  type Gender,
+  type QadaAnswers,
+} from './qada/plan.js';
