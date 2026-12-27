@@ -5,6 +5,7 @@ import type {
   FardStatus,
   GardenStageId,
   JourneyStageId,
+  QadaAnswers,
 } from '@good-heart/core';
 
 export type TodayDay = {
@@ -35,6 +36,21 @@ export type ScoreBreakdown = {
   qadaBacklog: number;
 };
 
+/** The make-up plan with today's numbers; see lib/local/qada-plan.ts. */
+export type QadaPlan = QadaAnswers & {
+  estimate: number;
+  /** null: nothing was owed, so there is no plan to follow. */
+  pace: number | null;
+  startDate: string;
+  finishedDate: string | null;
+  today: string;
+  madeUp: number;
+  madeUpToday: number;
+  remaining: number;
+  /** null without a pace, or when nothing is left. */
+  finish: { days: number; date: string } | null;
+};
+
 export type DayPatchResult = TodayDay & {
   xpDelta: number;
   levelUp?: { from: number; to: number };
@@ -43,6 +59,8 @@ export type DayPatchResult = TodayDay & {
   /** Badges to celebrate from this save (`GET /badges` lists them all). */
   badgesEarned?: EarnedBadge[];
   badgeXp?: number;
+  /** This save made up the last owed prayer. */
+  qadaFinished?: true;
 };
 
 export type BadgeTier = 'leaf' | 'silver' | 'gold' | 'noor';

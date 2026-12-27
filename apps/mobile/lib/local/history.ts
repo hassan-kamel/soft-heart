@@ -51,7 +51,8 @@ export async function getHistory(
     throw new LocalError(400, 'invalid_granularity');
   }
   const g = granularity;
-  const today = todayKey(ctx, await readProfile(ctx));
+  const profile = await readProfile(ctx);
+  const today = todayKey(ctx, profile);
   let anchor = today;
   if (anchorParam !== undefined) {
     if (
@@ -86,7 +87,12 @@ export async function getHistory(
   );
   const firstDate = first?.date ?? null;
 
-  const stats = await dayStats(ctx.db, queryFrom, queryTo);
+  const stats = await dayStats(
+    ctx.db,
+    queryFrom,
+    queryTo,
+    profile.jamaahExpected,
+  );
   const byDate = new Map(stats.map((s) => [s.date, s]));
 
   /** Days in [from, to] that have passed and come after the first record. */
@@ -201,10 +207,12 @@ export async function getHistory(
   };
 }
 
+/** `jamaah` counts prayers on time, at home or not, when it isn't expected. */
 async function dayStats(
   db: SqlDb,
   from: string,
   to: string,
+  jamaahExpected: boolean,
 ): Promise<DayStat[]> {
   if (to < from) return [];
   const rows = await db.all<{
@@ -236,7 +244,10 @@ async function dayStats(
       status?: string;
       pages?: number;
     };
-    if (fardKeys.has(item.act_key) && outcome.status === 'jamaah') {
+    const counts =
+      outcome.status === 'jamaah' ||
+      (!jamaahExpected && outcome.status === 'alone');
+    if (fardKeys.has(item.act_key) && counts) {
       jamaah.set(item.day_id, (jamaah.get(item.day_id) ?? 0) + 1);
     } else if (item.act_key === 'quran') {
       pages.set(item.day_id, Math.max(0, Number(outcome.pages ?? 0)));

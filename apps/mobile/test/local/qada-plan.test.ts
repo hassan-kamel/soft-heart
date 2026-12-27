@@ -1,0 +1,228 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { DayItems, QadaAnswers } from '@good-heart/core';
+import { getDay, patchDayItems } from '../../lib/local/days';
+import { defaultDayWriteHooks } from '../../lib/local/hooks';
+import { readProfile, updateProfile } from '../../lib/local/profile';
+import {
+  correctQadaRemaining,
+  getQadaPlan,
+  saveQadaAnswers,
+  setQadaPace,
+} from '../../lib/local/qada-plan';
+import { makeCtx, type TestCtx } from '../helpers/ctx';
+
+const man: QadaAnswers = {
+  gender: 'man',
+  age: 28,
+  pubertyAge: 14,
+  committedMonths: 36,
+  prayersBefore: 2,
+};
+const woman: QadaAnswers = { ...man, gender: 'woman' };
+
+const start = () => makeCtx('2026-12-27T10:00:00Z');
+
+/** Saves acts on the context's current day, as the app does. */
+const log = (ctx: TestCtx, items: DayItems) =>
+  patchDayItems(
+    ctx,
+    ctx.now().toISOString().slice(0, 10),
+    items,
+    defaultDayWriteHooks,
+  );
+
+test('no answers yet', async () => {
+  assert.equal(await getQadaPlan(await start()), null);
+});
+
+test('a plan starts today', async () => {
+  const p = await saveQadaAnswers(await start(), man, 5);
+  assert.equal(p.estimate, 12045);
+  assert.equal(p.remaining, 12045);
+  assert.equal(p.startDate, '2026-12-27');
+  assert.equal(p.today, '2026-12-27');
+  assert.deepEqual(p.finish, { days: 482, date: '2028-04-22' });
+});
+
+test('make-ups count down and a missed prayer counts up', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await log(ctx, { qada: { fajr: 5, extra: 5 }, fard: { asr: 'missed' } });
+  const p = await getQadaPlan(ctx);
+  assert.equal(p?.madeUp, 10);
+  assert.equal(p?.madeUpToday, 10);
+  assert.equal(p?.remaining, 12036);
+});
+
+test('make-ups an older version stored count too', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await log(ctx, { qada: { extra: 4 } });
+  await ctx.db.run(
+    "UPDATE day_items SET act_key = 'qada.backlog' WHERE act_key = 'qada.extra'",
+  );
+  assert.equal((await getQadaPlan(ctx))?.madeUp, 4);
+});
+
+test('a late prayer and an unlogged one are not owed', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await log(ctx, { fard: { fajr: 'qada' } });
+  assert.equal((await getQadaPlan(ctx))?.remaining, 12045);
+});
+
+test('a missed prayer on an excused day is not owed', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await ctx.db.run(
+    `INSERT INTO prayer_exemptions (id, kind, start_date, end_date, created_at)
+     VALUES ('ex1', 'haid', '2026-12-26', '2026-12-28', 'now')`,
+  );
+  await log(ctx, { fard: { fajr: 'missed' } });
+  assert.equal((await getQadaPlan(ctx))?.remaining, 12045);
+});
+
+test('days before the plan do not count', async () => {
+  const ctx = await makeCtx('2026-12-26T10:00:00Z');
+  await log(ctx, { qada: { extra: 5 }, fard: { asr: 'missed' } });
+  ctx.setNow('2026-12-27T10:00:00Z');
+  const p = await saveQadaAnswers(ctx, man, 5);
+  assert.equal(p.madeUp, 0);
+  assert.equal(p.remaining, 12045);
+});
+
+test('a skipped day moves the date by one', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  ctx.setNow('2026-12-28T10:00:00Z');
+  assert.equal((await getQadaPlan(ctx))?.finish?.date, '2028-04-23');
+});
+
+test('changing the pace keeps what was made up', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await log(ctx, { qada: { extra: 10 } });
+  const p = await setQadaPace(ctx, 3);
+  assert.equal(p.pace, 3);
+  assert.equal(p.remaining, 12035);
+  await assert.rejects(setQadaPace(ctx, 21));
+});
+
+test('correcting the total holds after more make-ups', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await log(ctx, { qada: { extra: 10 } });
+  assert.equal((await correctQadaRemaining(ctx, 500)).remaining, 500);
+  await log(ctx, { qada: { extra: 15 } });
+  assert.equal((await getQadaPlan(ctx))?.remaining, 495);
+});
+
+test('correcting to zero finishes the plan', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  const p = await correctQadaRemaining(ctx, 0);
+  assert.equal(p.finishedDate, '2026-12-27');
+  assert.equal(p.finish, null);
+  const back = await correctQadaRemaining(ctx, 40);
+  assert.equal(back.finishedDate, null);
+  assert.equal(back.remaining, 40);
+});
+
+test('answering again keeps the start date and what was made up', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await log(ctx, { qada: { extra: 10 } });
+  await correctQadaRemaining(ctx, 500);
+  ctx.setNow('2027-01-10T10:00:00Z');
+  const p = await saveQadaAnswers(ctx, man, 3);
+  assert.equal(p.startDate, '2026-12-27');
+  assert.equal(p.remaining, 12035);
+  assert.equal(p.pace, 3);
+});
+
+test('finishing, then a missed prayer brings the plan back', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, man, 5);
+  await correctQadaRemaining(ctx, 5);
+  assert.equal((await log(ctx, { qada: { fajr: 4 } })).qadaFinished, undefined);
+  assert.equal((await log(ctx, { qada: { fajr: 5 } })).qadaFinished, true);
+  assert.equal((await getQadaPlan(ctx))?.finishedDate, '2026-12-27');
+  // Already finished: the next save does not finish it again.
+  const next = await log(ctx, { quran: { pages: 1 } });
+  assert.equal(next.qadaFinished, undefined);
+  await log(ctx, { fard: { isha: 'missed' } });
+  const p = await getQadaPlan(ctx);
+  assert.equal(p?.finishedDate, null);
+  assert.equal(p?.remaining, 1);
+});
+
+test('nothing owed: saved without a pace', async () => {
+  const ctx = await start();
+  const p = await saveQadaAnswers(ctx, { ...man, prayersBefore: 5 }, null);
+  assert.equal(p.pace, null);
+  assert.equal(p.finish, null);
+  assert.equal(p.finishedDate, null);
+  const saved = await log(ctx, { fard: { fajr: 'jamaah' } });
+  assert.equal(saved.qadaFinished, undefined);
+});
+
+test('gender sets the prayer rule, and changing it back restores it', async () => {
+  const ctx = await start();
+  await saveQadaAnswers(ctx, woman, 5);
+  assert.equal((await readProfile(ctx)).jamaahExpected, false);
+  await saveQadaAnswers(ctx, man, 5);
+  assert.equal((await readProfile(ctx)).jamaahExpected, true);
+});
+
+test('a man keeps the prayer rule he already had', async () => {
+  const ctx = await start();
+  await updateProfile(ctx, { jamaahExpected: false });
+  await saveQadaAnswers(ctx, man, 5);
+  assert.equal((await readProfile(ctx)).jamaahExpected, false);
+});
+
+async function twoDaysInCongregation(): Promise<TestCtx> {
+  const ctx = await makeCtx('2026-12-26T10:00:00Z');
+  await log(ctx, { fard: { fajr: 'jamaah' } });
+  ctx.setNow('2026-12-27T10:00:00Z');
+  await log(ctx, { fard: { fajr: 'jamaah' } });
+  return ctx;
+}
+
+test('answering rescores today only', async () => {
+  const ctx = await twoDaysInCongregation();
+  await saveQadaAnswers(ctx, woman, 5);
+  assert.equal((await getDay(ctx, '2026-12-27')).total, 20);
+  assert.equal((await getDay(ctx, '2026-12-26')).total, 30);
+});
+
+test('rescoring today keeps the XP of a quest it completed', async () => {
+  const ctx = await twoDaysInCongregation();
+  await ctx.db.run(
+    `INSERT INTO user_quests (id, template_key, period_start, status, created_at, updated_at)
+     VALUES ('q1', 'd.one_on_time', '2026-12-27', 'active', 'now', 'now')`,
+  );
+  await ctx.db.run(
+    `UPDATE user_quests SET status = 'completed', xp_awarded = 10,
+       award_date = '2026-12-27' WHERE id = 'q1'`,
+  );
+  await saveQadaAnswers(ctx, woman, 5);
+  const row = await ctx.db.get<{ xp: number }>(
+    "SELECT SUM(amount) AS xp FROM xp_ledger WHERE date = '2026-12-27' AND track = 'quest'",
+  );
+  assert.equal(row?.xp, 10);
+});
+
+test("a closed day's breakdown adds up to its stored total", async () => {
+  const ctx = await twoDaysInCongregation();
+  await saveQadaAnswers(ctx, woman, 5);
+  const day = await getDay(ctx, '2026-12-26');
+  assert.ok(day.breakdown);
+  const { fardPenalty, ...parts } = day.breakdown;
+  assert.equal(fardPenalty, 0);
+  assert.equal(
+    Object.values(parts).reduce((sum, n) => sum + n, 0),
+    30,
+  );
+});

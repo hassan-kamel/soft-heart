@@ -26,6 +26,7 @@ import type { SqlDb } from './db/types';
 import { newId } from './ids';
 import { readJourneyRow, refreshJourneyProgress } from './journey';
 import { readProfile, type ProfileState } from './profile';
+import { settleQadaPlan } from './qada-progress';
 
 /** Runs inside the day write; its XP entries count outside the soft cap. */
 export type QuestHook = (
@@ -163,6 +164,11 @@ async function ensureDayRow(
 }
 
 function toPastDay(day: DayRow, items: DayItems, ctx: ScoreCtx): PastDay {
+  const score = computeScore(items, ctx);
+  const breakdown = { ...score.parts };
+  // A closed day keeps the points it closed with. If the prayer rule changed
+  // since then, the prayers' part carries the difference.
+  if (day.locked_at) breakdown.fard += day.total - score.total;
   return {
     date: day.date,
     total: day.total,
@@ -172,7 +178,7 @@ function toPastDay(day: DayRow, items: DayItems, ctx: ScoreCtx): PastDay {
     xpEarned: day.xp_earned,
     lockedAt: day.locked_at,
     items,
-    breakdown: computeScore(items, ctx).parts,
+    breakdown,
   };
 }
 
@@ -404,6 +410,7 @@ export async function patchDayItems(
       xpDelta: xpEarned,
       questsCompleted: questResult.completedKeys,
     };
+    if (await settleQadaPlan(tx, date)) result.qadaFinished = true;
     if (sctx.exemptionActive === true) result.ownerExemption = 'إعفاء شرعي';
     return result;
   });
@@ -429,4 +436,14 @@ export async function patchDayItems(
     badgesEarned: badges.celebrate,
     badgeXp: badges.xpAwarded,
   };
+}
+
+/** Scores today again under the current profile, if anything is logged. */
+export async function rescoreToday(
+  ctx: LocalContext,
+  hooks: DayWriteHooks,
+): Promise<void> {
+  const today = await getToday(ctx);
+  if (flattenDayItems(today.items).length === 0) return;
+  await patchDayItems(ctx, today.date, {}, hooks);
 }

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { DayItems } from '@good-heart/core';
+import { addDays, type DayItems } from '@good-heart/core';
 import { LocalError } from '../../lib/local/context';
 import { patchDayItems } from '../../lib/local/days';
+import { updateProfile } from '../../lib/local/profile';
 import { getQuests, pickQuest, questHook } from '../../lib/local/quests';
 import { makeCtx } from '../helpers/ctx';
 
@@ -132,5 +133,26 @@ test('the daily pick limit is enforced', async () => {
     pickQuest(ctx, daily[2]!.templateKey),
     400,
     'quest_pick_limit',
+  );
+});
+
+test('the Fajr in congregation quest is never offered to a woman', async () => {
+  const ctx = await makeCtx();
+  const offeredOver60Days = async () => {
+    const keys = new Set<string>();
+    for (let i = 0; i < 60; i += 1) {
+      ctx.setNow(`${addDays('2026-12-04', i)}T10:00:00Z`);
+      const { offers } = await getQuests(ctx);
+      assert.equal(offers.filter((o) => o.cadence === 'daily').length, 3);
+      for (const offer of offers) keys.add(offer.templateKey);
+    }
+    return keys;
+  };
+  assert.equal((await offeredOver60Days()).has('d.fajr_jamaah'), true);
+  await updateProfile(ctx, { jamaahExpected: false });
+  assert.equal((await offeredOver60Days()).has('d.fajr_jamaah'), false);
+  await assert.rejects(
+    pickQuest(ctx, 'd.fajr_jamaah'),
+    (err) => err instanceof LocalError && err.code === 'quest_not_offered',
   );
 });

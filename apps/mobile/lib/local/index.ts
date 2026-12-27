@@ -1,4 +1,4 @@
-import type { DayItems } from '@good-heart/core';
+import type { DayItems, QadaAnswers } from '@good-heart/core';
 import {
   openSafFolder,
   readFolderState,
@@ -33,6 +33,12 @@ import {
   updateProfile as patchProfile,
   type ProfilePatch,
 } from './profile';
+import {
+  correctQadaRemaining as correct,
+  getQadaPlan,
+  saveQadaAnswers as saveAnswers,
+  setQadaPace as setPace,
+} from './qada-plan';
 import { getQuests, pickQuest as pick } from './quests';
 import { getQuranMilestones } from './quran';
 import { getStreaks } from './streaks';
@@ -80,6 +86,14 @@ export const fetchToday = async () => getToday(await local());
 export const fetchDay = async (date: string) => getDay(await local(), date);
 export const patchDayItems = async (date: string, items: DayItems) =>
   writeDay(await local(), date, items, defaultDayWriteHooks);
+export const fetchQadaPlan = async () => getQadaPlan(await local());
+export const saveQadaAnswers = async (
+  answers: QadaAnswers,
+  pace: number | null,
+) => saveAnswers(await local(), answers, pace);
+export const setQadaPace = async (pace: number) => setPace(await local(), pace);
+export const correctQadaRemaining = async (remaining: number) =>
+  correct(await local(), remaining);
 export const fetchJourney = async () => getJourney(await local());
 export const fetchStreaks = async () => getStreaks(await local());
 export const fetchQuests = async () => getQuests(await local());

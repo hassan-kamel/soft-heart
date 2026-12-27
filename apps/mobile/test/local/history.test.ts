@@ -5,6 +5,7 @@ import { LocalError } from '../../lib/local/context';
 import { patchDayItems } from '../../lib/local/days';
 import { getHistory } from '../../lib/local/history';
 import { getJourney } from '../../lib/local/journey';
+import { updateProfile } from '../../lib/local/profile';
 import { getQuranMilestones } from '../../lib/local/quran';
 import { makeCtx } from '../helpers/ctx';
 
@@ -65,4 +66,17 @@ test('an anchor in the future clamps to today; a bad granularity is rejected', a
     assert.equal(err.code, 'invalid_granularity');
     return true;
   });
+});
+
+test("a woman's rate counts her prayers on time, at home or not", async () => {
+  const ctx = await makeCtx();
+  await patchDayItems(ctx, TODAY, {
+    fard: { fajr: 'alone', dhuhr: 'jamaah', asr: 'qada', isha: 'missed' },
+  });
+  assert.equal((await getHistory(ctx, 'daily')).totals.jamaahRate, 20);
+  await updateProfile(ctx, { jamaahExpected: false });
+  const day = await getHistory(ctx, 'daily');
+  assert.equal(day.totals.jamaahRate, 40);
+  assert.equal(day.totals.jamaahPrayers, 2);
+  assert.equal(day.weeks.at(-1)?.jamaahRate, 40);
 });

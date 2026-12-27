@@ -3,12 +3,12 @@ import {
   DAILY_OFFER_COUNT,
   MAX_DAILY_PICKS,
   MAX_WEEKLY_PICKS,
-  QUEST_TEMPLATES,
   WEEKLY_OFFER_COUNT,
   capQuestAwards,
   egyptianWeekStart,
   evaluate,
   periodStartFor,
+  questTemplatesFor,
   selectQuestOffers,
   templateByKey,
   type LedgerEntry,
@@ -52,8 +52,12 @@ function toCard(
   };
 }
 
-function offersFor(cadence: 'daily' | 'weekly', period: string) {
-  return selectQuestOffers(QUEST_TEMPLATES, {
+function offersFor(
+  cadence: 'daily' | 'weekly',
+  period: string,
+  jamaahExpected: boolean,
+) {
+  return selectQuestOffers(questTemplatesFor(jamaahExpected), {
     cadence,
     seed: `${SEED_OWNER}:${period}`,
     count: cadence === 'daily' ? DAILY_OFFER_COUNT : WEEKLY_OFFER_COUNT,
@@ -68,7 +72,8 @@ async function periodRows(db: SqlDb, periods: string[]): Promise<QuestRow[]> {
 }
 
 export async function getQuests(ctx: LocalContext): Promise<QuestsData> {
-  const today = todayKey(ctx, await readProfile(ctx));
+  const profile = await readProfile(ctx);
+  const today = todayKey(ctx, profile);
   const weekStart = egyptianWeekStart(today);
   const dailyPeriod = periodStartFor('daily', today);
   const weeklyPeriod = periodStartFor('weekly', today);
@@ -79,8 +84,8 @@ export async function getQuests(ctx: LocalContext): Promise<QuestsData> {
 
   const offers: QuestCard[] = [];
   for (const template of [
-    ...offersFor('daily', dailyPeriod),
-    ...offersFor('weekly', weeklyPeriod),
+    ...offersFor('daily', dailyPeriod, profile.jamaahExpected),
+    ...offersFor('weekly', weeklyPeriod, profile.jamaahExpected),
   ]) {
     const period = template.cadence === 'daily' ? dailyPeriod : weeklyPeriod;
     if (byKey.has(`${template.key}:${period}`)) continue;
@@ -146,12 +151,15 @@ export async function pickQuest(
   const template = templateByKey(templateKey);
   if (!template) throw new LocalError(404, 'quest_template_not_found');
 
-  const today = todayKey(ctx, await readProfile(ctx));
+  const profile = await readProfile(ctx);
+  const today = todayKey(ctx, profile);
   const period = periodStartFor(template.cadence, today);
   const maxPicks =
     template.cadence === 'daily' ? MAX_DAILY_PICKS : MAX_WEEKLY_PICKS;
   if (
-    !offersFor(template.cadence, period).some((o) => o.key === template.key)
+    !offersFor(template.cadence, period, profile.jamaahExpected).some(
+      (o) => o.key === template.key,
+    )
   ) {
     throw new LocalError(400, 'quest_not_offered');
   }
