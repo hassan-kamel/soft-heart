@@ -10,8 +10,7 @@ no account, and a person's data never leaves their phone. Every change keeps tha
   fails on `fetch(`, `XMLHttpRequest`, `WebSocket`, sign-in libraries and any `http(s)://` URL in
   app code outside `apps/mobile/test/network-allowlist.json`. A link the app shows but never
   fetches (a sound credit, say) goes in that allowlist with a reason.
-- **Voice stays on the device.** Recognition runs only when the phone supports it offline; there
-  is no fallback to an online speech service.
+- **No microphone.** The app has no voice logging and never asks for the microphone.
 - **Latin digits** (0-9) in the Arabic UI. Format numbers with `en-US` or plain strings, never
   `ar-EG`.
 - **npm only.** Do not add pnpm or yarn lockfiles.

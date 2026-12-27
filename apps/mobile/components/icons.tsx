@@ -13,7 +13,6 @@ const RIGHT = 'M9 6l6 6-6 6';
 export type IconName =
   | 'home'
   | 'checklist'
-  | 'mic'
   | 'chart'
   | 'profile'
   | 'chevronStart'
@@ -41,8 +40,7 @@ export type IconName =
   | 'eyeOff'
   | 'bars'
   | 'shield'
-  | 'hand'
-  | 'review';
+  | 'hand';
 
 export function Icon({
   name,
@@ -95,13 +93,6 @@ function renderPaths(
         <>
           <Path d="M8 6h12M8 12h12M8 18h12" {...common} />
           <Path d="m3 6 1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2" {...common} />
-        </>
-      );
-    case 'mic':
-      return (
-        <>
-          <Rect x={9} y={3} width={6} height={11} rx={3} {...common} />
-          <Path d="M5 11a7 7 0 0 0 14 0M12 18v3" {...common} />
         </>
       );
     case 'chart':
@@ -268,16 +259,6 @@ function renderPaths(
           <Path d="M9 11V5a2 2 0 0 1 4 0v6" {...common} />
           <Path
             d="M13 10a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v4a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2"
-            {...common}
-          />
-        </>
-      );
-    case 'review':
-      return (
-        <>
-          <Path d="M10 6h10M10 12h10M10 18h10" {...common} />
-          <Path
-            d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"
             {...common}
           />
         </>

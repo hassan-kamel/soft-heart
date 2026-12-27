@@ -2,9 +2,8 @@ import type { FardKey, FardStatus } from '@good-heart/core';
 
 /**
  * Arabic interface copy. Follows `handoff/qalb-saleem-design/README.md`:
- * the product is «قلب سليم», touch entry is «يدوي», the voice recap is
- * «ملخص اليوم» and the scorecard is «بطاقة اليوم» (the handoff's naming clash
- * resolved as it suggests), and circles are «مجموعات».
+ * the product is «قلب سليم», touch entry is «يدوي», the scorecard is
+ * «بطاقة اليوم», and circles are «مجموعات».
  */
 export const catalogAr = {
   brand: 'قلب سليم',
@@ -12,13 +11,9 @@ export const catalogAr = {
   journey: 'الرحلة',
   profile: 'الملف الشخصي',
   profileTab: 'الملف',
-  review: 'المراجعة',
-  record: 'التسجيل',
   history: 'السجل',
   manualCheck: 'تسجيل يدوي',
   scorecard: 'بطاقة اليوم',
-  voiceRecap: 'ملخص اليوم',
-  quickCheck: 'تسجيل سريع',
   leaderboard: 'لوحة المتصدرين',
   groups: 'المجموعات',
   signIn: 'تسجيل الدخول',
@@ -208,10 +203,6 @@ export const catalogAr = {
   signInFailed: 'تعذّر تسجيل الدخول.',
   signUpFailed: 'تعذّر إنشاء الحساب.',
 
-  // Onboarding
-  startVoice: 'ابدأ التسجيل الصوتي',
-  manualInstead: 'سجّل يدويًا بدلًا من ذلك',
-
   // Today
   prayers: 'الصلوات',
   fivePrayers: 'الصلوات الخمس',
@@ -222,65 +213,16 @@ export const catalogAr = {
   longest: 'أطول سلسلة',
   editEntry: 'تعديل التسجيل',
   logManually: 'سجّل يدويًا',
-  logByVoice: 'سجّل بصوتك',
   reachNext: (n: number) => `أكمل اليوم لتصل إلى ${n}`,
   keptToday: 'أكملت اليوم. استمر غدًا.',
   last7Days: 'آخر 7 أيام',
   soFar: 'حتى الآن',
   yesterday: 'أمس',
-  recapCardBody: 'قل ما فعلت اليوم في دقيقة: السنن، الوتر، القرآن.',
-  startRecap: 'ابدأ ملخص اليوم',
-  quickSetHint: 'اختر حالة الصلاة، أو سجّلها بصوتك أو يدويًا.',
+  quickSetHint: 'اختر حالة الصلاة، أو سجّل التفاصيل يدويًا.',
   notLoggedYet: 'لم تُسجَّل بعد',
 
-  // Quick check and voice
-  quickCheckHint: (prayer: string) =>
-    `اضغط وقل كيف صلّيت، مثل: «صليت ${prayer} جماعة والسنة»`,
-  tapToTalk: 'اضغط للتحدث',
-  recording: 'جارٍ التسجيل',
-  listening: 'جارٍ الاستماع…',
-  pausedTapToContinue: 'متوقف · اضغط للمتابعة',
-  tapMicToStart: 'اضغط على الميكروفون وابدأ الكلام',
-  heardReview: 'تم · راجع ما فهمناه',
-  startRecording: 'ابدأ التسجيل',
-  stopRecording: 'أوقف التسجيل',
-  reviewEntry: 'راجع التسجيل',
-  recapSubtitle: 'قل ما فعلت اليوم بكلماتك',
-  whatToSay: 'ماذا أقول؟',
-  whatToSayBody:
-    'اذكر الصلوات وكيف صليتها، والسنن، والوتر، وكم صفحة قرأت. لا داعي للترتيب.',
-  finishRecording: 'أنهِ التسجيل وراجع ما استخرجه التطبيق',
-  typeInstead: 'أو اكتب ما فعلت',
-  typePlaceholder: 'مثل: صليت الظهر جماعة والسنتين، وقرأت خمس صفحات…',
-  speechUnavailable:
-    'التعرّف على الكلام غير متاح على هذا الجهاز. اكتب ما فعلت، وسنستخرج الأعمال بالطريقة نفسها.',
-  speechFailed: 'تعذّر التعرّف على الكلام. حاول مرة أخرى أو اكتب ما فعلت.',
-  speechPermissionDenied:
-    'لم يُسمح بالميكروفون. يمكنك كتابة ملخصك يدويًا بالطريقة نفسها.',
-  /** Shown when FEATURE_VOICE is off (cut flag). */
-  voiceCutOff:
-    'التسجيل الصوتي غير مفعّل الآن. سجّل أعمال اليوم يدويًا كالمعتاد.',
-
-  // Review (tally)
-  reviewTitle: 'مراجعة التسجيل',
-  whatYouSaid: 'ما قلته',
-  transcriptTag: 'نص مكتوب',
-  extracted: 'ما استخرجه التطبيق',
-  actsCount: (n: number) => (n === 1 ? 'عمل واحد' : `${n} أعمال`),
-  checkThis: 'تحقّق',
-  excluded: 'مستبعد',
-  tapToExclude: 'اضغط على أي عمل لاستبعاده قبل الاعتماد.',
-  joinsTotal: (delta: string, before: number, after: number) =>
-    `تُضاف ${delta} إلى ${before} نقطة سجّلتها اليوم، فيصبح مجموع اليوم ${after}.`,
-  entryTotal: 'مجموع هذا التسجيل',
-  approveEntry: 'اعتمد السجل واعرض بطاقة اليوم',
-  nothingToReview: 'لا يوجد تسجيل لمراجعته',
-  nothingToReviewBody: 'سجّل ملخص يومك بصوتك أو اكتبه، ثم راجع ما فهمناه هنا.',
-  nothingUnderstood:
-    'لم نتعرّف على أعمال في هذا التسجيل. جرّب صياغة أخرى أو سجّل يدويًا.',
-
   // Manual check
-  manualSubtitle: 'سجّل تفاصيل يومك يدويًا. النقاط نفسها في التسجيل الصوتي.',
+  manualSubtitle: 'سجّل تفاصيل يومك يدويًا.',
   dayCompletion: 'اكتمال اليوم',
   actsLogged: (done: number, total: number, points: number, ceiling: number) =>
     `${done} من ${total} عملًا مسجّلًا · ${points} من ${ceiling} نقطة`,
@@ -476,8 +418,6 @@ export const catalogAr = {
       : `التالي: ${name} · باقي ${days} يومًا نشطًا`,
   gardenMaxStage: 'وصلت إلى الواحة. واصل رعايتها.',
   gardenLoadFailed: 'تعذّر تحميل الحديقة.',
-
-  // Voice (Depth; hidden when FEATURE_VOICE is off); see voiceCutOff above.
 
   // Quests (Depth; hidden when FEATURE_QUESTS is off)
   quests: 'التحديات',
@@ -758,11 +698,6 @@ export const catalogAr = {
     unplanned: 'دون تخطيط',
     planned: 'بتخطيط',
   },
-  plannedResults: {
-    planned: 'مخطط ومنجز',
-    unplanned: 'دون تخطيط',
-    planned_not_done: 'خُطط ولم يُنجز',
-  },
   miscAdhkar: {
     istighfar: 'الاستغفار',
     salawat: 'الصلاة على النبي ﷺ',
@@ -774,17 +709,6 @@ export const catalogAr = {
     ayat_kursi: 'آية الكرسي',
     other: 'أذكار أخرى',
   },
-  sunnahNames: {
-    fajr: 'سنة الفجر',
-    dhuhr_before: 'سنة الظهر القبلية',
-    dhuhr_after: 'سنة الظهر البعدية',
-    maghrib: 'سنة المغرب',
-    isha: 'سنة العشاء',
-    duha: 'صلاة الضحى',
-  },
-  adhkarAfter: (prayer: string) => `أذكار ${prayer}`,
-  quranRead: (pages: string) => `قرآن · ${pages}`,
-  perPage: '+1 لكل صفحة',
   journeyStages: {
     setting_out: 'الانطلاقة',
     the_walk: 'المسير',

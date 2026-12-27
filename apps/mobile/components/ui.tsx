@@ -16,7 +16,6 @@ import {
   View,
   type StyleProp,
   type TextInputProps,
-  type TextStyle,
   type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -31,7 +30,7 @@ import {
 } from '../lib/rtl';
 import { Backdrop } from './backdrop';
 import { Brand } from './brand';
-import { gradient, micGradient, recordGradient } from './gradient';
+import { gradient, micGradient } from './gradient';
 import { Icon, type IconName } from './icons';
 import { PressableScale, enter, popIn } from './motion';
 import Animated from 'react-native-reanimated';
@@ -559,38 +558,6 @@ export function Chip({
   );
 }
 
-/** Text with highlighted spans (`.hl`), for transcripts. */
-export function HighlightedText({
-  text,
-  highlights,
-  style,
-}: {
-  text: string;
-  highlights: readonly {
-    start: number;
-    end: number;
-    tone: 'positive' | 'negative';
-  }[];
-  style?: StyleProp<TextStyle>;
-}) {
-  const parts: ReactNode[] = [];
-  let cursor = 0;
-  highlights.forEach((h, index) => {
-    if (h.start > cursor) parts.push(text.slice(cursor, h.start));
-    parts.push(
-      <Text
-        key={index}
-        style={[styles.hl, h.tone === 'negative' && styles.hlNeg]}
-      >
-        {text.slice(h.start, h.end)}
-      </Text>,
-    );
-    cursor = h.end;
-  });
-  if (cursor < text.length) parts.push(text.slice(cursor));
-  return <Text style={[styles.transcript, style]}>{parts}</Text>;
-}
-
 /** Round initial avatar: soft by default, gradient for "me" / first place. */
 export function Avatar({
   initial,
@@ -623,47 +590,6 @@ export function Avatar({
         {initial}
       </Text>
     </View>
-  );
-}
-
-/** Gradient mic button; red while recording. */
-export function MicButton({
-  size,
-  recording,
-  onPress,
-  label,
-  disabled,
-}: {
-  size: number;
-  recording?: boolean;
-  onPress: () => void;
-  label: string;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: Boolean(recording), disabled }}
-      aria-pressed={Boolean(recording)}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.mic,
-        { width: size, height: size },
-        recording ? styles.micRec : styles.micIdle,
-        recording ? recordGradient : micGradient,
-        pressed && styles.pressed,
-        disabled && styles.disabled,
-      ]}
-    >
-      <Icon
-        name="mic"
-        size={Math.round(size * 0.38)}
-        color={colors.onAccent}
-        strokeWidth={2}
-      />
-    </Pressable>
   );
 }
 
@@ -1359,20 +1285,6 @@ const styles = StyleSheet.create({
   chipNeg: { backgroundColor: colors.negativeSoft, color: colors.negative },
   chipMute: { backgroundColor: colors.borderSoft, color: colors.muted },
   chipWarn: { backgroundColor: colors.warnSoft, color: colors.warn },
-  transcript: {
-    color: colors.textSecondary,
-    fontFamily: appFonts.ui,
-    fontSize: 15,
-    lineHeight: 15 * 1.8,
-    ...textStart,
-  },
-  hl: {
-    backgroundColor: colors.accentSoft,
-    borderRadius: 4,
-    color: colors.accent,
-    fontFamily: appFonts.uiBold,
-  },
-  hlNeg: { backgroundColor: colors.negativeSoft, color: colors.negative },
   avatar: {
     alignItems: 'center',
     backgroundColor: colors.borderSoft,
@@ -1385,14 +1297,4 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontFamily: appFonts.display,
   },
-  mic: {
-    alignItems: 'center',
-    borderRadius: radius.pill,
-    justifyContent: 'center',
-  },
-  micIdle: {
-    backgroundColor: colors.accentBright,
-    boxShadow: elevation.micStrong,
-  },
-  micRec: { backgroundColor: colors.negative, boxShadow: elevation.record },
 });

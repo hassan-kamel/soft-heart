@@ -14,13 +14,6 @@
       "expo-splash-screen",
       "expo-sqlite",
       [
-        "expo-speech-recognition",
-        {
-          "microphonePermission": "يحتاج قلب سليم إلى الميكروفون لتحويل كلامك إلى نص على الجهاز.",
-          "speechRecognitionPermission": "يحتاج قلب سليم إلى التعرّف على الكلام لتحويل ملخصك اليومي إلى نص محليًا."
-        }
-      ],
-      [
         "expo-location",
         {
           "locationWhenInUsePermission": "يستخدم قلب سليم موقعك لحساب مواقيت الصلاة في مدينتك."
@@ -37,7 +30,6 @@
     },
     "android": {
       "package": "app.goodheart.mobile",
-      "permissions": ["android.permission.RECORD_AUDIO"],
       "allowBackup": false
     },
     "experiments": {

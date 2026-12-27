@@ -252,19 +252,6 @@ export {
   type LibraryEntry,
 } from './messages/library.js';
 
-// Voice: local recap parser (plans/09-voice-and-extraction.md)
-export {
-  REVIEW_CONFIDENCE,
-  candidatesToItems,
-  normalizeArabic,
-  parseRecap,
-  type ParseRecapOptions,
-  type RecapAct,
-  type RecapCandidate,
-  type RecapHighlight,
-  type RecapParse,
-} from './voice/parse-recap.js';
-
 // Locale (plans/17-localization-and-i18n.md)
 export {
   SUPPORTED_LOCALES,

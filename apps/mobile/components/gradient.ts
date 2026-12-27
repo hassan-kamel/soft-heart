@@ -15,11 +15,6 @@ export const micGradient = gradient(
   `linear-gradient(135deg, ${colors.leafBright} 0%, ${colors.accentBright} 55%, ${colors.leafDeep} 100%)`,
 );
 
-/** Recording state: red. */
-export const recordGradient = gradient(
-  `linear-gradient(135deg, ${colors.recordBright}, ${colors.negative})`,
-);
-
 /** Pale brand card: #f0fdf4 → white. */
 export const brandCardGradient = gradient(
   `linear-gradient(135deg, ${colors.brandTint}, ${colors.surface} 70%)`,

@@ -11,8 +11,6 @@ const { TabRouter } = createRequire(import.meta.url)(
 
 const names = [
   'today',
-  'tally',
-  'record',
   'history',
   'manual-check',
   'scorecard',
@@ -55,11 +53,6 @@ test('back returns to the screen before, then to Today', () => {
 
 test('Today is the root: back from it leaves the app', () => {
   assert.deepEqual(walkBack('profile', 'credits', 'today'), []);
-});
-
-test('back from the day card skips a voice entry that is finished', () => {
-  assert.deepEqual(walkBack('record', 'tally'), ['record', 'today']);
-  assert.deepEqual(walkBack('record', 'tally', 'scorecard'), ['today']);
 });
 
 test('the tabs use these rules', () => {

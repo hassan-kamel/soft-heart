@@ -1,4 +1,4 @@
-import { colors, radius, space, typeScale } from '@good-heart/design-system';
+import { colors, space, typeScale } from '@good-heart/design-system';
 import {
   FARD_KEYS,
   isPrayed,
@@ -28,7 +28,6 @@ import { Icon, type IconName } from '../../components/icons';
 import { Breathe, Enter, useCountUp } from '../../components/motion';
 import { PrayerCard } from '../../components/prayer-card';
 import { PrayerTimesCard } from '../../components/prayer-times-card';
-import { QuickCheckSheet } from '../../components/quick-check-sheet';
 import { TAB_BAR_CLEARANCE } from '../../components/tab-bar';
 import {
   AppScreen,
@@ -37,7 +36,6 @@ import {
   Chip,
   IconButton,
   LoadingBlock,
-  MicButton,
   PrimaryButton,
   ProgressBar,
   ScreenHeader,
@@ -81,7 +79,6 @@ export default function TodayScreen() {
   const [busyKey, setBusyKey] = useState<FardKey | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [quick, setQuick] = useState<FardKey | null>(null);
   const [hintDismissed, setHintDismissed] = useState(
     () => authStorage.getItem(FIRST_HINT_KEY) === '1',
   );
@@ -125,7 +122,6 @@ export default function TodayScreen() {
   }
 
   const locked = Boolean(day.lockedAt);
-  const voiceOn = me?.features?.voice === true;
   const jamaahExpected = me?.jamaahExpected ?? true;
   const tierPages = me?.quranTier ?? QURAN_TIER_PAGES[0];
   const tierLevel = Math.max(
@@ -287,26 +283,13 @@ export default function TodayScreen() {
                   void quickSet(key, status);
                 }}
                 onEdit={goManual}
-                {...(voiceOn ? { onVoice: () => setQuick(key) } : {})}
                 busy={busyKey === key}
                 locked={locked}
               />
             </Enter>
           ))}
 
-          {!locked && voiceOn ? (
-            <Card style={[styles.recap, brandCardGradient]}>
-              <MicButton
-                size={56}
-                label={copy.startRecap}
-                onPress={() => router.navigate('/(app)/record')}
-              />
-              <View style={styles.flex}>
-                <Text style={styles.bold}>{copy.voiceRecap}</Text>
-                <Text style={styles.meta}>{copy.recapCardBody}</Text>
-              </View>
-            </Card>
-          ) : locked ? (
+          {locked ? (
             <PrimaryButton
               label={copy.scorecard}
               onPress={() => router.push('/(app)/scorecard')}
@@ -389,13 +372,6 @@ export default function TodayScreen() {
           <PrayerTimesCard date={day.date} />
         </View>
       </ScrollView>
-      {voiceOn ? (
-        <QuickCheckSheet
-          key={quick ?? 'closed'}
-          prayer={quick}
-          onClose={() => setQuick(null)}
-        />
-      ) : null}
     </AppScreen>
   );
 }
@@ -567,12 +543,5 @@ const styles = StyleSheet.create({
     fontSize: typeScale.body,
     lineHeight: typeScale.body * 1.4,
     ...textStart,
-  },
-  recap: {
-    alignItems: 'center',
-    borderColor: colors.brandBorder,
-    borderRadius: radius.card,
-    flexDirection: 'row',
-    gap: 14,
   },
 });
