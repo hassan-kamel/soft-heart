@@ -859,6 +859,28 @@ export const catalogAr = {
     celebrateBody: (shown: string, n: number) =>
       `${shown} ${n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة'} قضيتها بفضل الله. تقبّل الله منك، وثبّتك على الصلاة.`,
     celebrateCta: 'الحمد لله',
+    madeUpSoFar: 'قضيت حتى الآن',
+    leftCount: (shown: string, n: number) =>
+      `الباقي ${shown} ${n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة'}`,
+    finishesOn: (w: boolean) =>
+      w ? 'تنتهين بإذن الله في' : 'تنتهي بإذن الله في',
+    lengthLeft: (length: string) => `الباقي ${length} تقريبًا`,
+    change: 'تغيير',
+    owed: (shown: string) => `ما فاتك: ${shown}`,
+    owedHint: 'تقديرًا، وتعديله متاح',
+    correct: 'تصحيح',
+    questions: 'أسئلة البداية',
+    questionsHint: 'يبقى ما قضيته محفوظًا',
+    answerAgain: 'إعادة الإجابة',
+    rule: 'ما يفوتك من اليوم يُضاف إلى الباقي، وما تقضيه يُخصم منه.',
+    paceTitle: 'كم مع كل صلاة؟',
+    paceHint: (shown: string, n: number) =>
+      `الباقي ${shown} ${n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة'}. ما قضيته لا يتغير.`,
+    savePlan: 'حفظ الخطة',
+    correctTitle: 'كم الباقي عليك؟',
+    correctHint: (max: string) => `عدد الصلوات، من 0 إلى ${max}`,
+    save: 'حفظ',
+    startHint: 'أجب عن أسئلة قصيرة لتبدأ خطة',
   },
 } as const;
 

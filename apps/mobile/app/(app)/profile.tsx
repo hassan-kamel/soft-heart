@@ -49,8 +49,9 @@ import { BackupSection } from '../../components/backup-section';
 import { copy } from '../../lib/copy';
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
-import { monthYear } from '../../lib/format';
+import { groupedNumber, monthYear } from '../../lib/format';
 import { useLocale } from '../../lib/i18n/locale-context';
+import { profileQadaEntry } from '../../lib/qada-view';
 import { previewSound, useSoundMode } from '../../lib/sound';
 import { SOUND_MODES } from '../../lib/sound-mode';
 import { useLoad } from '../../lib/use-load';
@@ -85,7 +86,8 @@ const KHATM_LADDER = [
 
 /** Profile (handoff board 10). */
 export default function ProfileScreen() {
-  const { day, me, streaks, journey, loading, error, refresh } = useDay();
+  const { day, me, streaks, journey, plan, loading, error, refresh } = useDay();
+  const qada = profileQadaEntry(plan);
   // Tab screens stay mounted, so focus drives the badge list: reload when
   // the user comes back (a save may have earned one), and clear the «جديد»
   // tags on the server when they leave.
@@ -476,6 +478,34 @@ export default function ProfileScreen() {
                 <Meta>
                   {copy.level} {journey.level} ·{' '}
                   {copy.journeyStages[journey.stageId]}
+                </Meta>
+              </View>
+              <Icon name="chevronStart" size={16} color={colors.muted} />
+            </Card>
+          ) : null}
+
+          {plan && qada !== 'hidden' ? (
+            <Card
+              style={styles.rowCard}
+              onPress={() =>
+                router.push(
+                  qada === 'plan' ? '/(app)/qada-plan' : '/(app)/qada-setup',
+                )
+              }
+              accessibilityLabel={copy.qada.title}
+            >
+              <Icon name="checklist" size={20} color={colors.accent} />
+              <View style={styles.flex}>
+                <Text style={styles.bold}>{copy.qada.title}</Text>
+                <Meta>
+                  {qada === 'start'
+                    ? copy.qada.startHint
+                    : plan.finishedDate
+                      ? copy.qada.finishedTitle
+                      : copy.qada.leftCount(
+                          groupedNumber(plan.remaining),
+                          plan.remaining,
+                        )}
                 </Meta>
               </View>
               <Icon name="chevronStart" size={16} color={colors.muted} />

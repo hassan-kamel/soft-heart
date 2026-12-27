@@ -3,9 +3,11 @@ import { test } from 'node:test';
 import type { FardStatus } from '@good-heart/core';
 import { createLatestSave } from '../lib/latest-save';
 import {
+  profileQadaEntry,
   qadaButton,
   qadaCardKind,
   qadaToday,
+  readCount,
   shouldCelebrateQada,
 } from '../lib/qada-view';
 import type { QadaPlan } from '../lib/types';
@@ -140,4 +142,21 @@ test('a failed save reports it and the next one still runs', async () => {
   assert.equal(await request(1), false);
   fail = false;
   assert.equal(await request(2), true);
+});
+
+test('Profile opens the plan, or starts one', () => {
+  assert.equal(profileQadaEntry(plan), 'plan');
+  assert.equal(profileQadaEntry({ ...plan, pace: null }), 'start');
+  assert.equal(profileQadaEntry(null), 'hidden');
+  assert.equal(profileQadaEntry(undefined), 'hidden');
+});
+
+test('a corrected total is read in either set of digits', () => {
+  assert.equal(readCount('12045'), 12_045);
+  assert.equal(readCount(' 12,045 '), 12_045);
+  assert.equal(readCount('\u0661\u0662\u0660'), 120);
+  assert.equal(readCount('\u06f1\u06f2'), 12);
+  assert.equal(readCount('0'), 0);
+  for (const bad of ['', '-5', '1.5', 'abc', '200001'])
+    assert.equal(readCount(bad), null, bad);
 });

@@ -29,6 +29,8 @@ const HIDDEN = [
   'quests',
   'garden',
   'profile',
+  'qada-plan',
+  'qada-setup',
 ] as const;
 
 export default function AppLayout() {

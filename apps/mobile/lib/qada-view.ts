@@ -61,3 +61,25 @@ export function shouldCelebrateQada(p: {
 }): boolean {
   return p.finished && p.celebratedOn !== p.date;
 }
+
+/** Where Profile's plan row leads: the plan, or the questions to start one. */
+export function profileQadaEntry(
+  plan: QadaPlan | null | undefined,
+): 'plan' | 'start' | 'hidden' {
+  if (!plan) return 'hidden';
+  return plan.pace === null ? 'start' : 'plan';
+}
+
+/** The most a person can say is left: 100 years of five prayers a day. */
+export const REMAINING_MAX = 200_000;
+
+/** A whole number as typed, in either set of digits, or null. */
+export function readCount(text: string): number | null {
+  const digits = text
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06f0-\u06f9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\s,\u060c\u066c]/g, '');
+  if (!/^\d+$/.test(digits)) return null;
+  const value = Number(digits);
+  return value <= REMAINING_MAX ? value : null;
+}

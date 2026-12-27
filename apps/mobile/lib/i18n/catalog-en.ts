@@ -824,6 +824,26 @@ export const catalogEn = {
     celebrateBody: (shown: string, n: number) =>
       `${shown} ${n === 1 ? 'prayer' : 'prayers'} made up by the grace of Allah. May Allah accept them from you and keep you firm in prayer.`,
     celebrateCta: 'Alhamdulillah',
+    madeUpSoFar: 'Made up so far',
+    leftCount: (shown: string) => `${shown} left`,
+    finishesOn: () => 'You finish, God willing, on',
+    lengthLeft: (length: string) => `About ${length} left`,
+    change: 'Change',
+    owed: (shown: string) => `Missed: ${shown}`,
+    owedHint: 'An estimate you can correct',
+    correct: 'Correct',
+    questions: 'First questions',
+    questionsHint: 'What you made up is kept',
+    answerAgain: 'Answer again',
+    rule: 'Prayers you miss from today are added to what is left. Those you make up are taken off.',
+    paceTitle: 'How many with each prayer?',
+    paceHint: (shown: string) =>
+      `${shown} left. What you made up does not change.`,
+    savePlan: 'Save the plan',
+    correctTitle: 'How many are left?',
+    correctHint: (max: string) => `Number of prayers, from 0 to ${max}`,
+    save: 'Save',
+    startHint: 'Answer a few questions to start a plan',
   },
 } as const satisfies CopyCatalog;
 

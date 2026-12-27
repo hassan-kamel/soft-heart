@@ -29,7 +29,9 @@ import {
   IconButton,
   Meta,
   PrimaryButton,
+  SecondaryButton,
 } from '../ui';
+import { Sheet } from '../qada/sheet';
 import { LanguageButton } from './parts';
 import { RestoreStep } from './restore';
 import {
@@ -73,6 +75,7 @@ export function OnboardingFlow({
   const [restoring, setRestoring] = useState(false);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const [restartNote, setRestartNote] = useState(false);
   const scroll = useRef<ScrollView>(null);
 
@@ -88,10 +91,17 @@ export function OnboardingFlow({
     scroll.current?.scrollTo({ y: 0, animated: false });
   }
 
-  async function onNext() {
+  function onNext() {
     if (!canContinue(state) || busy) return;
+    if (!savesOnNext(state, made)) go(next(state, made));
+    // Asked once: after the first save the plan is already the new one.
+    else if (kind === 'again' && !saved) setConfirming(true);
+    else void store();
+  }
+
+  async function store() {
     const to = next(state, made);
-    if (!savesOnNext(state, made)) return go(to);
+    setConfirming(false);
     setBusy(true);
     setFailed(false);
     try {
@@ -228,7 +238,7 @@ export function OnboardingFlow({
       case 'welcome':
         return (
           <>
-            <PrimaryButton label={t.start} onPress={() => void onNext()} />
+            <PrimaryButton label={t.start} onPress={onNext} />
             <GhostButton
               block
               label={t.haveBackup}
@@ -240,7 +250,7 @@ export function OnboardingFlow({
         return (
           <>
             <PrivacyNote recordKept={kind === 'update'} />
-            <PrimaryButton label={t.begin} onPress={() => void onNext()} />
+            <PrimaryButton label={t.begin} onPress={onNext} />
           </>
         );
       case 'finish':
@@ -258,7 +268,7 @@ export function OnboardingFlow({
             label={step === 'plan' ? t.planStart(woman) : t.next}
             disabled={!canContinue(state)}
             busy={busy}
-            onPress={() => void onNext()}
+            onPress={onNext}
           />
         );
     }
@@ -281,6 +291,24 @@ export function OnboardingFlow({
         </View>
       }
     >
+      {confirming ? (
+        <Sheet
+          title={copy.qada.answerAgain}
+          hint={t.againConfirm}
+          onClose={() => setConfirming(false)}
+          footer={
+            <>
+              <PrimaryButton label={t.againGo} onPress={() => void store()} />
+              <SecondaryButton
+                label={t.againCancel}
+                onPress={() => setConfirming(false)}
+              />
+            </>
+          }
+        >
+          {null}
+        </Sheet>
+      ) : null}
       <View style={styles.header}>{header()}</View>
       <ScrollView
         ref={scroll}
