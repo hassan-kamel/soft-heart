@@ -58,9 +58,28 @@ export const QURAN_TIER_PAGES = [1, 2, 5, 10, 20] as const;
 export const MUSHAF_PAGES = 604 as const;
 export type QuranTierPages = (typeof QURAN_TIER_PAGES)[number];
 
-/** Where a day's make-up prayers are counted: with a prayer, or on their own. */
-export const QADA_KEYS = [...FARD_KEYS, 'extra'] as const;
-export type QadaKey = (typeof QADA_KEYS)[number];
+/** Where a make-up was prayed: with one of today's prayers, or on its own. */
+export type QadaSlot = FardKey | 'extra';
+/** `fajr`: made up with itself. `dhuhr.fajr`: الفجر made up with الظهر. */
+export type QadaKey = QadaSlot | `${QadaSlot}.${FardKey}`;
+
+export function qadaKey(slot: QadaSlot, prayer: FardKey): QadaKey {
+  return slot === prayer ? prayer : `${slot}.${prayer}`;
+}
+
+/** Null only for `extra`, which older versions saved without a prayer. */
+export function qadaPrayer(key: QadaKey): FardKey | null {
+  const name = key.slice(key.indexOf('.') + 1);
+  return FARD_KEYS.find((prayer) => prayer === name) ?? null;
+}
+
+/** Every place a day's make-up prayers are counted. */
+export const QADA_KEYS: readonly [QadaKey, ...QadaKey[]] = [
+  'extra',
+  ...[...FARD_KEYS, 'extra' as const].flatMap((slot) =>
+    FARD_KEYS.map((prayer) => qadaKey(slot, prayer)),
+  ),
+];
 export const QADA_COUNT_MAX = 99 as const;
 
 export const EXCUSE_KINDS = ['travel', 'illness'] as const;

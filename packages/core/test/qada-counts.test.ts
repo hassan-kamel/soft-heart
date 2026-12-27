@@ -1,12 +1,15 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
+  QADA_KEYS,
   computeScore,
   dayItemsSchema,
   evaluate,
   flattenDayItems,
   isPresent,
   mergeDayItems,
+  qadaKey,
+  qadaPrayer,
   qadaTotal,
   unflattenDayItems,
   type DayItems,
@@ -85,4 +88,28 @@ test('counts above 99 are refused', () => {
   assert.equal(ok(100), false);
   assert.equal(ok(-1), false);
   assert.equal(ok(1.5), false);
+});
+
+test('a key says which prayer was made up', () => {
+  assert.equal(qadaKey('fajr', 'fajr'), 'fajr');
+  assert.equal(qadaKey('dhuhr', 'fajr'), 'dhuhr.fajr');
+  assert.equal(qadaKey('extra', 'isha'), 'extra.isha');
+  assert.equal(qadaPrayer('asr'), 'asr');
+  assert.equal(qadaPrayer('dhuhr.fajr'), 'fajr');
+  assert.equal(qadaPrayer('extra'), null);
+  assert.equal(new Set(QADA_KEYS).size, 31);
+  assert.equal(
+    dayItemsSchema.safeParse({ qada: { 'fajr.fajr': 1 } }).success,
+    false,
+  );
+});
+
+test('the prayer survives storage and counts in every total', () => {
+  const items: DayItems = {
+    qada: { fajr: 1, 'dhuhr.fajr': 2, 'extra.isha': 3 },
+  };
+  assert.deepEqual(unflattenDayItems(flattenDayItems(items)).qada, items.qada);
+  assert.equal(qadaTotal(items), 6);
+  assert.equal(computeScore(items, man).total, 15);
+  assert.equal(evaluate({ type: 'qada_backlog', min: 5 }, items), true);
 });
