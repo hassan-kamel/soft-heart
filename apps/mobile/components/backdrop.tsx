@@ -11,7 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import Svg, { Defs, Path, Pattern, Rect } from 'react-native-svg';
-import { LEAF_PATH } from './brand';
+import { LEAF_PATH } from '../lib/leaf';
 
 /**
  * Leaves from `handoff/qalb-saleem-design/source/sidq-v2.css` `.leaves`:

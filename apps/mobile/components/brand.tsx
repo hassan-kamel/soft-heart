@@ -4,13 +4,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 import { copy } from '../lib/copy';
 import { appFonts } from '../lib/fonts';
+import { LEAF_PATH, VEIN_PATH } from '../lib/leaf';
 import { gradient } from './gradient';
 import { textStart } from '../lib/rtl';
-
-/** The leaf from the handoff (24×24 viewBox). */
-export const LEAF_PATH =
-  'M3.5 20.5C3.5 10.5 10 3.5 20.5 3.5C20.5 14 13.5 20.5 3.5 20.5Z';
-const VEIN_PATH = 'M5 19 15.5 8.5M9.5 14.5h3.5M12.5 11.5V8.5';
 
 /** The green-gradient leaf with its white vein. */
 export function LeafGlyph({ size }: { size: number }) {

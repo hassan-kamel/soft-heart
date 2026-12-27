@@ -40,7 +40,7 @@ import {
   type CeremonyBadge,
 } from './badge-ceremony';
 import { BADGE_TIER_COLORS } from './badge-seal';
-import { LEAF_PATH } from './brand';
+import { LEAF_PATH } from '../lib/leaf';
 import { Icon, type IconName } from './icons';
 
 /**
