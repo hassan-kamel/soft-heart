@@ -1,6 +1,6 @@
 # The make-up plan, prayer by prayer
 
-Status: waiting for Hassan's approval, 2026-12-27. Builder calls are marked _(call)_.
+Status: approved by Hassan, 2026-12-27. Builder calls are marked _(call)_.
 
 Builds on `2026-12-27-onboarding-and-qada-plan-design.md`, released in v0.8.0. It replaces that
 design's non-goal "one total".
