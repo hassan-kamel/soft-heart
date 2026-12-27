@@ -39,8 +39,10 @@ function Line({
   return (
     <View style={styles.line}>
       <View style={styles.head}>
-        <Text style={[styles.name, textDirection()]}>{name}</Text>
-        {most ? <Chip>{copy.qada.mostLeft}</Chip> : null}
+        <View style={styles.who}>
+          <Text style={[styles.name, textDirection()]}>{name}</Text>
+          {most ? <Chip>{copy.qada.mostLeft}</Chip> : null}
+        </View>
         <Text
           style={[styles.left, finished && styles.finished, textDirection()]}
         >
@@ -70,6 +72,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
   },
+  who: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    flexGrow: 1,
+    gap: space.sm,
+  },
   name: {
     color: colors.text,
     fontFamily: appFonts.uiBold,
@@ -83,7 +91,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontVariant: ['tabular-nums'],
     lineHeight: 21,
-    marginStart: 'auto',
   },
   finished: { color: colors.accent },
   made: {

@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
     borderWidth: 1,
     flexGrow: 1,
-    minWidth: 44,
+    minWidth: '17%',
     paddingVertical: 6,
   },
   tileMost: {

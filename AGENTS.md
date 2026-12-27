@@ -13,8 +13,11 @@ request that carries user data.
   `goodheart.*` storage keys, `good-heart.db`, or the `qalb-saleem-backup` format and file names:
   installed apps and saved backups depend on them.
 - Arabic UI uses Latin digits (0-9). Format numbers with `en-US` or plain strings, never `ar-EG`.
-- The make-up plan is the one-row table `qada_plan`, added in database schema version 2. Migrations
-  only add; closed days are never rewritten.
+- The make-up plan is the one-row table `qada_plan`, added in database schema version 2; version 3
+  added a correction for each prayer. Migrations only add; closed days are never rewritten.
+- A make-up is stored with the prayer it was for: `qada.fajr`, `qada.dhuhr.fajr` (الفجر made up with
+  الظهر) or `qada.extra.fajr`. Only older versions wrote `qada.extra` without one. What is left of
+  the five always adds up to the total.
 - The fixed share of days in a woman's estimate is never asked, shown or explained in the app.
 - Make-ups are never called a debt or late, and never shown in red.
 - License GPL-3.0.
