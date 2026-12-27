@@ -309,3 +309,15 @@ export {
   type Gender,
   type QadaAnswers,
 } from './qada/plan.js';
+export {
+  correctionsFor,
+  mostLeft,
+  numbersByPrayer,
+  perPrayer,
+  splitEvenly,
+  spreadTotal,
+  standsOut,
+  type PerPrayer,
+  type PrayerNumbers,
+  type QadaTally,
+} from './qada/by-prayer.js';
