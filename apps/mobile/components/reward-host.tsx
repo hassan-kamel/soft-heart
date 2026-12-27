@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { insertNext } from '../lib/celebration-queue';
 import { copy } from '../lib/copy';
+import { groupedNumber } from '../lib/format';
 import { shouldCelebrateFive } from '../lib/hero';
+import { shouldCelebrateQada } from '../lib/qada-view';
 import { authStorage } from '../lib/storage';
 import { useDay } from '../lib/day-store';
 import { badgeCelebrations } from './badges';
 import { Celebration, type CelebrationContent } from './motion';
+import { bothDates } from './qada/qada-card';
 
 /**
  * Watches the shared day store and queues reward moments, so a badge,
@@ -14,13 +17,16 @@ import { Celebration, type CelebrationContent } from './motion';
  * Nothing fires on first load: only after a save in this session.
  */
 const FIVE_CELEBRATED_KEY = 'goodheart.five-celebrated.v1';
+const QADA_CELEBRATED_KEY = 'goodheart.qada-celebrated.v1';
 
 export function RewardHost() {
-  const { lastSave, streaks, journey, day } = useDay();
+  const { lastSave, streaks, journey, day, plan } = useDay();
   const [queue, setQueue] = useState<CelebrationContent[]>([]);
   const saved = useRef(false);
   const stage = useRef('');
   stage.current = journey ? copy.journeyStages[journey.stageId] : '';
+  const madeUp = useRef(0);
+  madeUp.current = plan?.madeUp ?? 0;
 
   const perfect = streaks?.perfectDay;
   const kept = perfect?.recent?.at(-1)?.state === 'done';
@@ -53,6 +59,27 @@ export function RewardHost() {
         subtitle: copy.celebrateQuestBody(lastSave.questsCompleted.length),
         cta: copy.celebrateCta,
         sound: 'quest',
+      });
+    }
+    if (
+      shouldCelebrateQada({
+        finished: lastSave.qadaFinished ?? false,
+        date: lastSave.date,
+        celebratedOn: authStorage.getItem(QADA_CELEBRATED_KEY),
+      })
+    ) {
+      authStorage.setItem(QADA_CELEBRATED_KEY, lastSave.date);
+      // Years of work end here, so it comes before any badge.
+      next.unshift({
+        icon: 'star',
+        title: copy.qada.finishedTitle,
+        subtitle: copy.qada.celebrateBody(
+          groupedNumber(madeUp.current),
+          madeUp.current,
+        ),
+        note: Object.values(bothDates(lastSave.date)).join(' · '),
+        cta: copy.qada.celebrateCta,
+        sound: 'perfect',
       });
     }
     if (next.length > 0) setQueue((q) => [...q, ...next]);

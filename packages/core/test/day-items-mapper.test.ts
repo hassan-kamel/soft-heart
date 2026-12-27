@@ -17,14 +17,14 @@ test('flatten then unflatten round-trips a full day', () => {
     night: { witr: 'done' },
     quran: { pages: 7, kahf: true },
     fasting: 'done',
-    qadaBacklog: 3,
+    qada: { extra: 3 },
   } as DayItems;
   const rows = flattenDayItems(items);
   assert.ok(rows.some((r) => r.actKey === 'fard.asr'));
   const back = unflattenDayItems(rows);
   assert.equal(back.fard?.asr, 'missed');
   assert.equal(back.quran?.pages, 7);
-  assert.equal(back.qadaBacklog, 3);
+  assert.equal(back.qada?.extra, 3);
   assert.equal(back.night?.witr, 'done');
 });
 

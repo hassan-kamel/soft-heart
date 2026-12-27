@@ -11,9 +11,12 @@ export {
   MISC_ADHKAR_KEYS,
   QURAN_TIER_PAGES,
   MUSHAF_PAGES,
+  QADA_KEYS,
+  QADA_COUNT_MAX,
   EXCUSE_KINDS,
   dayItemsSchema,
   fardScorePoints,
+  qadaTotal,
   plannedActScore,
   displayPercent,
   type FardKey,
@@ -21,6 +24,7 @@ export {
   type PlannedStatus,
   type SunnahKey,
   type MiscAdhkarKey,
+  type QadaKey,
   type QuranTierPages,
   type ExcuseKind,
   type ScoreCtx,
@@ -199,6 +203,7 @@ export {
   WEEKLY_OFFER_COUNT,
   MAX_WEEKLY_PICKS,
   templateByKey,
+  questTemplatesFor,
   periodStartFor,
   selectQuestOffers,
   capQuestAwards,
@@ -290,3 +295,17 @@ export {
   mergeDayItems,
   type DayItemRow,
 } from './days/day-items-mapper.js';
+
+// Make-up plan
+export {
+  DEFAULT_PUBERTY_AGE,
+  QADA_LIMITS,
+  QADA_PACES,
+  estimateOwed,
+  maxCommittedMonths,
+  planFinish,
+  planLength,
+  qadaRemaining,
+  type Gender,
+  type QadaAnswers,
+} from './qada/plan.js';

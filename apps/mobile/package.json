@@ -10,6 +10,7 @@
     "brand:images": "tsx scripts/make-brand-images.ts"
   },
   "dependencies": {
+    "@expo-google-fonts/amiri": "0.4.1",
     "@expo-google-fonts/beiruti": "0.4.1",
     "@expo-google-fonts/ibm-plex-sans-arabic": "0.4.2",
     "@good-heart/core": "0.0.0",

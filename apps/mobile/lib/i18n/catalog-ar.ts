@@ -239,7 +239,7 @@ export const catalogAr = {
   fasting: 'صيام نافلة',
   fastingHint: 'صيام التطوع اليوم',
   qadaSection: 'قضاء الفوائت',
-  qadaHint: 'صلوات فائتة سابقة قضيتها اليوم، حتى 5',
+  qadaHint: 'صلوات فائتة قضيتها في غير وقت الصلاة',
   addQada: 'أضف صلاة مقضية',
   removeQada: 'أنقص صلاة مقضية',
   miscSection: 'أذكار متنوعة',
@@ -659,7 +659,7 @@ export const catalogAr = {
   questionMark: '؟',
   prayersLogged: (n: number) => `${n} من 5 صلوات`,
   prayerStatusLabel: (prayer: string) => `حالة صلاة ${prayer}`,
-  qadaEach: 'كل صلاة +3',
+  qadaEach: '+3 لأول 5 في اليوم',
   miscEach: 'كل ذكر +1',
   quranRungs: {
     1: 'صفحة كل يوم',
@@ -727,6 +727,164 @@ export const catalogAr = {
     fruiting_tree: 'شجرة مثمرة',
     orchard: 'بستان',
     oasis: 'واحة',
+  },
+  qadaCount: (n: number) => {
+    if (n === 1) return 'فائتة واحدة';
+    if (n === 2) return 'فائتتان';
+    return n >= 3 && n <= 10 ? `${n} فوائت` : `${n} فائتة`;
+  },
+  planLengthText: (years: number, months: number) => {
+    const count = (
+      n: number,
+      [one, two, few, many]: readonly [string, string, string, string],
+    ) => {
+      if (n === 1) return one;
+      if (n === 2) return two;
+      return n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+    };
+    const parts = [];
+    if (years > 0) parts.push(count(years, ['سنة', 'سنتان', 'سنوات', 'سنة']));
+    if (months > 0)
+      parts.push(count(months, ['شهر', 'شهران', 'شهور', 'شهرًا']));
+    return parts.join(' و');
+  },
+  /** The Gregorian date with its era, under a Hijri one. */
+  gregorianEra: (date: string) => `${date} م`,
+  /** The first questions. `w` asks for the wording for a woman. */
+  onboarding: {
+    heartHadith:
+      '«أَلَا وَإِنَّ فِي الْجَسَدِ مُضْغَةً، إِذَا صَلَحَتْ صَلَحَ الْجَسَدُ كُلُّهُ، وَإِذَا فَسَدَتْ فَسَدَ الْجَسَدُ كُلُّهُ، أَلَا وَهِيَ الْقَلْبُ»',
+    umarSaying:
+      '«حاسِبوا أنفسَكم قبل أن تُحاسَبوا، وزِنوا أنفسَكم قبل أن تُوزَنوا»',
+    deedsHadith: '«أحبُّ الأعمالِ إلى اللهِ أدومُها وإن قلَّ»',
+    /** What each quotation means, for readers of English only. */
+    heartMeaning: '',
+    umarMeaning: '',
+    deedsMeaning: '',
+    agreedUpon: 'متفق عليه',
+    umarSource: 'أثر عن عمر بن الخطاب رضي الله عنه',
+    welcomeTitle: 'حاسِب نفسك كل يوم، بقلبٍ سليم',
+    welcomeBody:
+      'سجّل صلواتك الخمس ووردك من القرآن في دقيقة، وشاهد تقدّمك يكبر يومًا بعد يوم.',
+    start: 'ابدأ',
+    haveBackup: 'لدي نسخة احتياطية',
+    restoreTitle: 'استعادة نسختك',
+    restoreBody: 'تعود أيامك كما كانت، ثم تكمل من حيث توقفت.',
+    newInApp: 'جديد في قلب سليم',
+    introTitle: 'نبدأ بما مضى',
+    pastTitle: 'ما مضى',
+    pastBody: '4 أسئلة تقدّر ما فاتك من الصلوات، ثم تختار خطة لقضائه.',
+    dailyTitle: 'كل يوم',
+    dailyBody: 'تحاسب نفسك في دقيقة: الصلوات والقرآن والأذكار.',
+    recordKept: 'سجلّك وسلاسلك وشاراتك كما هي.',
+    onThisPhone: 'إجاباتك تبقى على هاتفك فقط.',
+    begin: 'ابدأ المحاسبة',
+    eyebrow: 'محاسبة ما مضى',
+    next: 'التالي',
+    progress: (step: number, of: number) => `الخطوة ${step} من ${of}`,
+    less: (what: string) => `أقل: ${what}`,
+    more: (what: string) => `أكثر: ${what}`,
+    genderTitle: 'رجل أم امرأة؟',
+    genderHint: 'لنخاطبك بالصيغة الصحيحة ونحسب بدقة.',
+    man: 'رجل',
+    woman: 'امرأة',
+    ageTitle: (w: boolean) => (w ? 'كم عمركِ؟' : 'كم عمرك؟'),
+    ageHint: 'الصلاة تجب من سن البلوغ، فمنه يبدأ الحساب.',
+    ageNow: 'العمر الآن',
+    ageNowHint: 'بالسنوات',
+    puberty: 'العمر عند البلوغ',
+    pubertyHint: 'تقريبًا',
+    sinceTitle: (w: boolean) =>
+      w ? 'بقالك قد إيه ملتزمة بالصلاة؟' : 'بقالك قد إيه ملتزم بالصلاة؟',
+    sinceHint: (w: boolean) =>
+      w ? 'منذ متى تصلين الخمس كل يوم؟' : 'منذ متى تصلي الخمس كل يوم؟',
+    justStarted: 'بدأت الآن',
+    years: 'سنوات',
+    yearsHint: 'مدة الالتزام',
+    months: 'شهور',
+    monthsHint: 'فوق السنوات',
+    beforeTitle: (w: boolean) =>
+      w
+        ? 'قبل ذلك، كم صلاة كنتِ تصلين في اليوم؟'
+        : 'قبل ذلك، كم صلاة كنت تصلي في اليوم؟',
+    beforeHint: 'رقم تقريبي يكفي.',
+    beforeNone: 'لم أكن أصلي · 0',
+    perDay: (n: number) => `${n} في اليوم`,
+    beforeMeans: (missed: string) => `أي ${missed} في اليوم قبل الالتزام.`,
+    beforeAll: 'خمس صلوات كل يوم: لا فوائت عليك.',
+    planTitle: (w: boolean) => (w ? 'اختاري خطتك' : 'اختر خطتك'),
+    planStart: (w: boolean) => (w ? 'ابدئي الخطة' : 'ابدأ الخطة'),
+    finishLead: (w: boolean) =>
+      w
+        ? 'إن واصلتِ خطتك، تنتهين بإذن الله في'
+        : 'إن واصلت خطتك، تنتهي بإذن الله في',
+    finishBody:
+      'يتحرك التاريخ مع ما تقضيه فعلًا: يقترب إن زدت، ويتأخر إن فاتك يوم. ويمكن تغيير الخطة في أي وقت.',
+    toToday: 'إلى صلوات اليوم',
+    changePlan: 'تغيير الخطة',
+    noneTitle: 'ما شاء الله',
+    noneBody: 'بحسب إجاباتك، لا فوائت عليك. ومن اليوم، نحاسب أنفسنا كل يوم.',
+    againConfirm: 'ستُحسب خطتك من جديد. ما قضيته يبقى محفوظًا.',
+    againGo: 'متابعة',
+    againCancel: 'إلغاء',
+  },
+  qada: {
+    owedEstimate: 'ما فاتك تقديرًا',
+    withEach: 'مع كل صلاة',
+    perDay: (count: string) => `${count} يوميًا`,
+    otherPace: 'عدد آخر مع كل صلاة',
+    less: 'أقل',
+    more: 'أكثر',
+    about: 'تقريبًا',
+    title: 'خطة القضاء',
+    add: (n: number) => (n === 1 || n > 10 ? `+${n} فائتة` : `+${n} فوائت`),
+    logWith: (n: number, prayer: string) => {
+      const count =
+        n === 1
+          ? 'فائتة واحدة'
+          : n === 2
+            ? 'فائتتين'
+            : `${n} ${n <= 10 ? 'فوائت' : 'فائتة'}`;
+      return `قضيت ${count} مع ${prayer}`;
+    },
+    edit: 'تعديل',
+    howManyWith: (prayer: string) => `كم قضيت مع ${prayer}؟`,
+    today: (done: number, target: number) => `${done} من ${target} اليوم`,
+    leftToday: (n: number) => `بقي ${n}`,
+    doneToday: 'أتممت خطة اليوم',
+    beyondToday: (n: number) => `زيادة ${n} تقرّب التاريخ`,
+    remaining: 'الباقي',
+    prayersUnit: (n: number) =>
+      n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة',
+    finishes: (w: boolean) => (w ? 'تنتهين بإذن الله' : 'تنتهي بإذن الله'),
+    extra: 'فوائت إضافية',
+    extraHint: 'في غير وقت الصلاة',
+    finishedTitle: 'أتممت ما فاتك',
+    celebrateBody: (shown: string, n: number) =>
+      `${shown} ${n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة'} قضيتها بفضل الله. تقبّل الله منك، وثبّتك على الصلاة.`,
+    celebrateCta: 'الحمد لله',
+    madeUpSoFar: 'قضيت حتى الآن',
+    leftCount: (shown: string, n: number) =>
+      `الباقي ${shown} ${n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة'}`,
+    finishesOn: (w: boolean) =>
+      w ? 'تنتهين بإذن الله في' : 'تنتهي بإذن الله في',
+    lengthLeft: (length: string) => `الباقي ${length} تقريبًا`,
+    change: 'تغيير',
+    owed: (shown: string) => `ما فاتك: ${shown}`,
+    owedHint: 'تقديرًا، وتعديله متاح',
+    correct: 'تصحيح',
+    questions: 'أسئلة البداية',
+    questionsHint: 'يبقى ما قضيته محفوظًا',
+    answerAgain: 'إعادة الإجابة',
+    rule: 'ما يفوتك من اليوم يُضاف إلى الباقي، وما تقضيه يُخصم منه.',
+    paceTitle: 'كم مع كل صلاة؟',
+    paceHint: (shown: string, n: number) =>
+      `الباقي ${shown} ${n % 100 >= 3 && n % 100 <= 10 ? 'صلوات' : 'صلاة'}. ما قضيته لا يتغير.`,
+    savePlan: 'حفظ الخطة',
+    correctTitle: 'كم الباقي عليك؟',
+    correctHint: (max: string) => `عدد الصلوات، من 0 إلى ${max}`,
+    save: 'حفظ',
+    startHint: 'أجب عن أسئلة قصيرة لتبدأ خطة',
   },
 } as const;
 

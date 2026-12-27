@@ -58,6 +58,11 @@ export const QURAN_TIER_PAGES = [1, 2, 5, 10, 20] as const;
 export const MUSHAF_PAGES = 604 as const;
 export type QuranTierPages = (typeof QURAN_TIER_PAGES)[number];
 
+/** Where a day's make-up prayers are counted: with a prayer, or on their own. */
+export const QADA_KEYS = [...FARD_KEYS, 'extra'] as const;
+export type QadaKey = (typeof QADA_KEYS)[number];
+export const QADA_COUNT_MAX = 99 as const;
+
 export const EXCUSE_KINDS = ['travel', 'illness'] as const;
 export type ExcuseKind = (typeof EXCUSE_KINDS)[number];
 
@@ -101,14 +106,27 @@ export const dayItemsSchema = z.object({
     .optional(),
   misc: z.partialRecord(z.enum(MISC_ADHKAR_KEYS), z.boolean()).optional(),
   fasting: plannedStatusSchema.nullable().optional(),
-  qadaBacklog: z.number().int().nonnegative().optional(),
+  qada: z
+    .partialRecord(
+      z.enum(QADA_KEYS),
+      z.number().int().nonnegative().max(QADA_COUNT_MAX),
+    )
+    .optional(),
   /** Any logged act marker used for Present tier when sparse. */
   logged: z.boolean().optional(),
 });
 
 export type DayItems = z.infer<typeof dayItemsSchema>;
 
-/** Score points for a single fard outcome. */
+/** Make-up prayers logged on a day, all keys together. */
+export function qadaTotal(items: DayItems): number {
+  return QADA_KEYS.reduce((sum, key) => sum + (items.qada?.[key] ?? 0), 0);
+}
+
+/**
+ * Score points for a single fard outcome. `jamaahExpected` is false for a
+ * woman: her prayer at home earns more than her prayer in the masjid.
+ */
 export function fardScorePoints(
   status: FardStatus | null | undefined,
   jamaahExpected: boolean,
@@ -116,7 +134,7 @@ export function fardScorePoints(
   if (!status) return 0;
   switch (status) {
     case 'jamaah':
-      return 30;
+      return jamaahExpected ? 30 : 20;
     case 'alone':
       return jamaahExpected ? 20 : 30;
     case 'qada':

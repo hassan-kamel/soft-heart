@@ -1,6 +1,7 @@
 import {
   FARD_KEYS,
   isPrayed,
+  qadaTotal,
   type DayItems,
   type FardStatus,
   type ScoreCtx,
@@ -51,7 +52,7 @@ export function isPresent(items: DayItems, ctx: ScoreCtx): boolean {
     }
   }
   if (items.fasting) return true;
-  if ((items.qadaBacklog ?? 0) > 0) return true;
+  if (qadaTotal(items) > 0) return true;
   return false;
 }
 

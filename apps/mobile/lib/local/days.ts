@@ -12,6 +12,7 @@ import {
   isValidCivilDate,
   localDateString,
   mergeDayItems,
+  qadaTotal,
   unflattenDayItems,
   type DayItemRow,
   type DayItems,
@@ -26,6 +27,7 @@ import type { SqlDb } from './db/types';
 import { newId } from './ids';
 import { readJourneyRow, refreshJourneyProgress } from './journey';
 import { readProfile, type ProfileState } from './profile';
+import { dropQadaSurplus, settleQadaPlan } from './qada-progress';
 
 /** Runs inside the day write; its XP entries count outside the soft cap. */
 export type QuestHook = (
@@ -163,6 +165,11 @@ async function ensureDayRow(
 }
 
 function toPastDay(day: DayRow, items: DayItems, ctx: ScoreCtx): PastDay {
+  const score = computeScore(items, ctx);
+  const breakdown = { ...score.parts };
+  // A closed day keeps the points it closed with. If the prayer rule changed
+  // since then, the prayers' part carries the difference.
+  if (day.locked_at) breakdown.fard += day.total - score.total;
   return {
     date: day.date,
     total: day.total,
@@ -172,7 +179,7 @@ function toPastDay(day: DayRow, items: DayItems, ctx: ScoreCtx): PastDay {
     xpEarned: day.xp_earned,
     lockedAt: day.locked_at,
     items,
-    breakdown: computeScore(items, ctx).parts,
+    breakdown,
   };
 }
 
@@ -181,7 +188,7 @@ export async function sealPriorDays(ctx: LocalContext): Promise<number> {
   const profile = await readProfile(ctx);
   const today = todayKey(ctx, profile);
   const open = await ctx.db.all<{ id: string; date: string }>(
-    'SELECT id, date FROM days WHERE date < ? AND locked_at IS NULL',
+    'SELECT id, date FROM days WHERE date < ? AND locked_at IS NULL ORDER BY date',
     [today],
   );
   const now = ctx.now().toISOString();
@@ -195,6 +202,7 @@ export async function sealPriorDays(ctx: LocalContext): Promise<number> {
         'UPDATE days SET locked_at = ?, updated_at = ? WHERE id = ?',
         [now, now, day.id],
       );
+      await dropQadaSurplus(tx, day.date);
     });
   }
   await fillMissedDays(ctx, profile, today, now);
@@ -317,7 +325,8 @@ export async function patchDayItems(
     const day = await ensureDayRow(tx, ctx, profile, date);
     if (day.locked_at) throw dayLocked();
 
-    const merged = mergeDayItems(await readItems(tx, day.id), parsed.data);
+    const before = await readItems(tx, day.id);
+    const merged = mergeDayItems(before, parsed.data);
     const sctx = await scoreContext(tx, profile, date);
     const score = computeScore(merged, sctx);
     const prayerHistory = await prayerXpHistory(tx, date);
@@ -404,6 +413,12 @@ export async function patchDayItems(
       xpDelta: xpEarned,
       questsCompleted: questResult.completedKeys,
     };
+    // Finished by making prayers up, not by putting a mistaken "missed" right.
+    if (
+      (await settleQadaPlan(tx, date)) &&
+      qadaTotal(merged) > qadaTotal(before)
+    )
+      result.qadaFinished = true;
     if (sctx.exemptionActive === true) result.ownerExemption = 'إعفاء شرعي';
     return result;
   });
@@ -429,4 +444,14 @@ export async function patchDayItems(
     badgesEarned: badges.celebrate,
     badgeXp: badges.xpAwarded,
   };
+}
+
+/** Scores today again under the current profile, if anything is logged. */
+export async function rescoreToday(
+  ctx: LocalContext,
+  hooks: DayWriteHooks,
+): Promise<void> {
+  const today = await getToday(ctx);
+  if (flattenDayItems(today.items).length === 0) return;
+  await patchDayItems(ctx, today.date, {}, hooks);
 }

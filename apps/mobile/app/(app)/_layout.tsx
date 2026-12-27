@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import { OnboardingGate } from '../../components/onboarding/gate';
 import { RewardHost } from '../../components/reward-host';
 import { SidqTabBar, type TabItem } from '../../components/tab-bar';
 import { withBackHistory } from '../../lib/back-history';
@@ -28,12 +29,16 @@ const HIDDEN = [
   'quests',
   'garden',
   'profile',
+  'qada-plan',
+  'qada-setup',
 ] as const;
 
 export default function AppLayout() {
   return (
     <DayProvider>
-      <AppTabs />
+      <OnboardingGate>
+        <AppTabs />
+      </OnboardingGate>
     </DayProvider>
   );
 }

@@ -17,6 +17,8 @@ const names = [
   'badges',
   'credits',
   'profile',
+  'qada-plan',
+  'qada-setup',
 ];
 
 /** Opens each screen in turn, then goes back until the app would close. */
@@ -49,6 +51,17 @@ test('back returns to the screen before, then to Today', () => {
   assert.deepEqual(walkBack('profile', 'credits'), ['profile', 'today']);
   assert.deepEqual(walkBack('profile', 'badges'), ['profile', 'today']);
   assert.deepEqual(walkBack('history', 'scorecard'), ['history', 'today']);
+});
+
+test('back from the plan returns to where it was opened', () => {
+  assert.deepEqual(walkBack('qada-plan'), ['today']);
+  assert.deepEqual(walkBack('profile', 'qada-plan'), ['profile', 'today']);
+  assert.deepEqual(walkBack('qada-plan', 'qada-setup'), ['qada-plan', 'today']);
+  const layout = readFileSync(
+    new URL('../app/(app)/_layout.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.match(layout, /'qada-plan',\s+'qada-setup',/);
 });
 
 test('Today is the root: back from it leaves the app', () => {

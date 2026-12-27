@@ -10,13 +10,13 @@ import {
   type ScoreCtx,
 } from '../src/index.js';
 
-const FIVE_JAMAAH: DayItems = {
+const FIVE_AT_HOME: DayItems = {
   fard: {
-    fajr: 'jamaah',
-    dhuhr: 'jamaah',
-    asr: 'jamaah',
-    maghrib: 'jamaah',
-    isha: 'jamaah',
+    fajr: 'alone',
+    dhuhr: 'alone',
+    asr: 'alone',
+    maghrib: 'alone',
+    isha: 'alone',
   },
 };
 
@@ -36,7 +36,7 @@ describe('public twin of an exempt day', () => {
     assert.equal(computeScore({}, exemptCtx).percent, 0);
 
     const twin = publicTwinDisplayPercent({}, exemptCtx);
-    assert.equal(twin, computeScore(FIVE_JAMAAH, ownerCtx()).percent);
+    assert.equal(twin, computeScore(FIVE_AT_HOME, ownerCtx()).percent);
     assert.equal(twin, 60);
   });
 
@@ -48,12 +48,12 @@ describe('public twin of an exempt day', () => {
     const exemptCtx = ownerCtx({ exemptionActive: true });
     assert.equal(
       publicTwinDisplayPercent(items, exemptCtx),
-      computeScore({ ...items, ...FIVE_JAMAAH }, ownerCtx()).percent,
+      computeScore({ ...items, ...FIVE_AT_HOME }, ownerCtx()).percent,
     );
   });
 
   test('twin overrides logged fard and reaches Five when jamaah is expected', () => {
-    const items = publicTwinItems({ fard: { fajr: 'missed' } });
+    const items = publicTwinItems({ fard: { fajr: 'missed' } }, true);
     assert.equal(dayTier(items, ownerCtx({ jamaahExpected: true })), 'five');
   });
 
@@ -91,7 +91,7 @@ describe('public twin of an exempt day', () => {
           perfectQualifiesOwner: false,
         },
       ],
-      avgDisplayPercent7d: computeScore(FIVE_JAMAAH, ownerCtx()).percent,
+      avgDisplayPercent7d: computeScore(FIVE_AT_HOME, ownerCtx()).percent,
     });
     assert.deepEqual(exempt, control);
     assert.equal(exempt.gardenMood, 'thriving');

@@ -27,6 +27,7 @@ import { brandCardGradient } from '../../components/gradient';
 import { Icon, type IconName } from '../../components/icons';
 import { Breathe, Enter, useCountUp } from '../../components/motion';
 import { PrayerCard } from '../../components/prayer-card';
+import { QadaCard } from '../../components/qada/qada-card';
 import { PrayerTimesCard } from '../../components/prayer-times-card';
 import { TAB_BAR_CLEARANCE } from '../../components/tab-bar';
 import {
@@ -42,7 +43,7 @@ import {
 } from '../../components/ui';
 import { hijriLong } from '../../lib/hijri';
 import { useLocale } from '../../lib/i18n/locale-context';
-import type { JourneyData } from '../../lib/types';
+import type { DayItems, JourneyData } from '../../lib/types';
 import { copy } from '../../lib/copy';
 import { prayerView, prayersPoints } from '../../lib/day-model';
 import { useDay } from '../../lib/day-store';
@@ -70,6 +71,7 @@ export default function TodayScreen() {
     loading,
     error,
     lastSave,
+    plan,
     refresh,
     save,
     clearLastSave,
@@ -172,6 +174,16 @@ export default function TodayScreen() {
       setSaveError(err instanceof Error ? err.message : copy.saveFailed);
     } finally {
       setBusyKey(null);
+    }
+  }
+
+  async function saveMadeUp(qada: DayItems['qada']) {
+    setSaveError(null);
+    try {
+      await save({ qada });
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : copy.saveFailed);
+      throw err;
     }
   }
 
@@ -285,9 +297,19 @@ export default function TodayScreen() {
                 onEdit={goManual}
                 busy={busyKey === key}
                 locked={locked}
+                plan={plan}
+                madeUp={day.items.qada?.[key] ?? 0}
+                onSaveMadeUp={(n) => saveMadeUp({ [key]: n })}
               />
             </Enter>
           ))}
+          <QadaCard
+            plan={plan}
+            extra={day.items.qada?.extra ?? 0}
+            locked={locked}
+            onOpen={() => router.push('/(app)/qada-plan')}
+            onSaveExtra={(n) => saveMadeUp({ extra: n })}
+          />
 
           {locked ? (
             <PrimaryButton

@@ -1,7 +1,8 @@
 import { SCHEMA_V1 } from './schema-v1';
+import { SCHEMA_V2 } from './schema-v2';
 import type { SqlDb } from './types';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export type V1TableName =
   | 'profile'
@@ -16,7 +17,7 @@ export type V1TableName =
   | 'user_badges'
   | 'prayer_exemptions';
 
-/** Every v1 table, parents before children (backup restore order). */
+/** Every v1 table, parents before children. */
 export const V1_TABLES: readonly V1TableName[] = [
   'profile',
   'days',
@@ -30,6 +31,11 @@ export const V1_TABLES: readonly V1TableName[] = [
   'user_badges',
   'prayer_exemptions',
 ];
+
+export type TableName = V1TableName | 'qada_plan';
+
+/** Every table of this version, parents before children. */
+export const ALL_TABLES: readonly TableName[] = [...V1_TABLES, 'qada_plan'];
 
 /**
  * Brings the database up to SCHEMA_VERSION; safe to call on every open.
@@ -52,6 +58,12 @@ export async function migrate(db: SqlDb): Promise<void> {
     await db.transaction(async (tx) => {
       await tx.exec(SCHEMA_V1);
       await tx.exec('PRAGMA user_version = 1');
+    });
+  }
+  if (current < 2) {
+    await db.transaction(async (tx) => {
+      await tx.exec(SCHEMA_V2);
+      await tx.exec('PRAGMA user_version = 2');
     });
   }
 }

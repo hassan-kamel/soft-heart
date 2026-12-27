@@ -7,7 +7,7 @@ import {
   type Backup,
 } from '../../lib/local/backup';
 import { patchDayItems } from '../../lib/local/days';
-import { V1_TABLES } from '../../lib/local/db/migrations';
+import { ALL_TABLES } from '../../lib/local/db/migrations';
 import { defaultDayWriteHooks } from '../../lib/local/hooks';
 import { makeCtx, type TestCtx } from '../helpers/ctx';
 
@@ -23,9 +23,25 @@ async function seed(ctx: TestCtx) {
   );
 }
 
+async function seedPlan(ctx: TestCtx) {
+  await ctx.db.run(
+    `INSERT INTO qada_plan (id, gender, age, puberty_age, committed_months,
+      prayers_before, estimate, pace, start_date, created_at, updated_at)
+     VALUES (1, 'man', 28, 14, 36, 2, 12045, 5, '2026-12-04',
+      '2026-12-04T10:00:00Z', '2026-12-04T10:00:00Z')`,
+  );
+}
+
+/** A backup as version 1 of the schema wrote it: no plan table. */
+function asV1(backup: Backup): string {
+  const tables: Record<string, unknown> = { ...backup.tables };
+  delete tables.qada_plan;
+  return JSON.stringify({ ...backup, schemaVersion: 1, tables });
+}
+
 async function dump(ctx: TestCtx) {
   const out: Record<string, unknown[]> = {};
-  for (const table of V1_TABLES) {
+  for (const table of ALL_TABLES) {
     out[table] = await ctx.db.all(`SELECT * FROM ${table} ORDER BY 1`);
   }
   return out;
@@ -37,7 +53,7 @@ test('export then import into an empty db reproduces every table', async () => {
   const backup = await exportBackup(source);
   assert.equal(backup.format, 'qalb-saleem-backup');
   assert.equal(backup.formatVersion, 1);
-  assert.equal(backup.schemaVersion, 1);
+  assert.equal(backup.schemaVersion, 2);
 
   const parsed = parseBackup(JSON.stringify(backup));
   assert.ok(parsed.ok);
@@ -74,9 +90,9 @@ test('parseBackup rejects the wrong format', () => {
   assert.deepEqual(r, { ok: false, reason: 'wrong_format' });
 });
 
-test('parseBackup rejects schemaVersion 2', async () => {
+test('parseBackup rejects schemaVersion 3', async () => {
   const backup = await exportBackup(await makeCtx());
-  const r = parseBackup(JSON.stringify({ ...backup, schemaVersion: 2 }));
+  const r = parseBackup(JSON.stringify({ ...backup, schemaVersion: 3 }));
   assert.deepEqual(r, { ok: false, reason: 'newer_schema' });
 });
 
@@ -140,4 +156,69 @@ test('parseBackup rejects two profiles', async () => {
     b.tables.profile.push({ ...b.tables.profile[0]!, id: 2 });
   });
   assert.deepEqual(parseBackup(json), { ok: false, reason: 'invalid_shape' });
+});
+
+test('a version 1 backup restores with no plan', async () => {
+  const source = await makeCtx();
+  await seed(source);
+  const parsed = parseBackup(asV1(await exportBackup(source)));
+  assert.ok(parsed.ok);
+  const target = await makeCtx();
+  await importBackup(target, parsed.backup);
+  assert.deepEqual(await dump(target), await dump(source));
+  assert.deepEqual(await target.db.all('SELECT * FROM qada_plan'), []);
+});
+
+test('a version 1 backup clears a plan already on the phone', async () => {
+  const source = await makeCtx();
+  await seed(source);
+  const parsed = parseBackup(asV1(await exportBackup(source)));
+  assert.ok(parsed.ok);
+  const target = await makeCtx();
+  await seedPlan(target);
+  await importBackup(target, parsed.backup);
+  assert.deepEqual(await target.db.all('SELECT * FROM qada_plan'), []);
+});
+
+test('a version 2 backup brings its plan back', async () => {
+  const source = await makeCtx();
+  await seed(source);
+  await seedPlan(source);
+  const parsed = parseBackup(JSON.stringify(await exportBackup(source)));
+  assert.ok(parsed.ok);
+  const target = await makeCtx();
+  await importBackup(target, parsed.backup);
+  const rows = await target.db.all('SELECT * FROM qada_plan');
+  assert.equal(rows.length, 1);
+  assert.deepEqual(rows, await source.db.all('SELECT * FROM qada_plan'));
+});
+
+test('a version 2 file without its plan table is refused', async () => {
+  const json = await brokenBackup((b) => {
+    delete (b.tables as Partial<Backup['tables']>).qada_plan;
+  });
+  assert.deepEqual(parseBackup(json), { ok: false, reason: 'invalid_shape' });
+});
+
+test('parseBackup rejects two plans, and a plan date it cannot read', async () => {
+  const withPlan = async (edit: (b: Backup) => void) => {
+    const ctx = await makeCtx();
+    await seedPlan(ctx);
+    const backup = await exportBackup(ctx);
+    edit(backup);
+    return parseBackup(JSON.stringify(backup));
+  };
+  const refused = { ok: false, reason: 'invalid_shape' };
+  assert.deepEqual(
+    await withPlan((b) => {
+      b.tables.qada_plan.push({ ...b.tables.qada_plan[0]!, id: 2 });
+    }),
+    refused,
+  );
+  assert.deepEqual(
+    await withPlan((b) => {
+      b.tables.qada_plan[0]!.finished_date = '2026-1-1';
+    }),
+    refused,
+  );
 });

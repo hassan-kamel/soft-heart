@@ -3,6 +3,7 @@ import {
   MISC_ADHKAR_KEYS,
   fardScorePoints,
   plannedActScore,
+  qadaTotal,
   type DayItems,
   type FardKey,
   type FardStatus,
@@ -151,8 +152,12 @@ export function missedPrayers(items: DayItems): FardKey[] {
   return FARD_KEYS.filter((key) => items.fard?.[key] === 'missed');
 }
 
-export function jamaahCount(items: DayItems): number {
-  return FARD_KEYS.filter((key) => items.fard?.[key] === 'jamaah').length;
+/** Prayers that count for the full day: on time, and in jamaah if expected. */
+export function jamaahCount(items: DayItems, jamaahExpected: boolean): number {
+  return FARD_KEYS.filter((key) => {
+    const status = items.fard?.[key];
+    return status === 'jamaah' || (!jamaahExpected && status === 'alone');
+  }).length;
 }
 
 export function setFard(
@@ -254,7 +259,7 @@ export function actCount(items: DayItems): number {
   if ((items.quran?.hifzHalfPages ?? 0) > 0) count += 1;
   count += miscCount(items);
   if (items.fasting === 'planned' || items.fasting === 'unplanned') count += 1;
-  if ((items.qadaBacklog ?? 0) > 0) count += 1;
+  if (qadaTotal(items) > 0) count += 1;
   return count;
 }
 

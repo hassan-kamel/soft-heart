@@ -8,19 +8,25 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import type { QadaAnswers } from '@good-heart/core';
 import { AppState } from 'react-native';
 import { createBackupScheduler } from './backup-scheduler';
 import { copy } from './copy';
 import { addDaysIso } from './format';
+import { setWomanCopy } from './i18n/woman-copy';
 import {
   LocalError,
   catchUp,
+  correctQadaRemaining,
   fetchDay,
   fetchJourney,
   fetchMe,
+  fetchQadaPlan,
   fetchStreaks,
   fetchToday,
   patchDayItems,
+  saveQadaAnswers,
+  setQadaPace,
   syncBackupFolder,
 } from './local';
 import type {
@@ -29,6 +35,7 @@ import type {
   JourneyData,
   MeData,
   PastDay,
+  QadaPlan,
   StreaksData,
   TodayDay,
 } from './types';
@@ -40,6 +47,8 @@ type DayState = {
   journey: JourneyData | null;
   /** Yesterday's sealed day, for the Today card and "عن أمس". */
   yesterday: PastDay | null;
+  /** The make-up plan: undefined until read, null before the questions. */
+  plan: QadaPlan | null | undefined;
   loading: boolean;
   error: string | null;
   lastSave: DayPatchResult | null;
@@ -51,6 +60,10 @@ type DayStore = DayState & {
   clearLastSave: () => void;
   /** Save the given items; returns the result or throws a user-facing Error. */
   save: (items: DayItems) => Promise<DayPatchResult>;
+  /** Stores the answers to the questions; a null pace when nothing is owed. */
+  savePlan: (answers: QadaAnswers, pace: number | null) => Promise<QadaPlan>;
+  setPace: (pace: number) => Promise<QadaPlan>;
+  correctRemaining: (remaining: number) => Promise<QadaPlan>;
 };
 
 const DayContext = createContext<DayStore | null>(null);
@@ -99,6 +112,7 @@ export function DayProvider({ children }: { children: ReactNode }) {
     streaks: null,
     journey: null,
     yesterday: null,
+    plan: undefined,
     loading: true,
     error: null,
     lastSave: null,
@@ -114,16 +128,18 @@ export function DayProvider({ children }: { children: ReactNode }) {
         const sealed = await catchUp();
         // Days that closed at midnight changed the record: copy it out.
         if (sealed > 0) requestBackup();
-        const [day, me, streaks, journey] = await Promise.all([
+        const [day, me, streaks, journey, plan] = await Promise.all([
           fetchToday(),
           fetchMe(),
           fetchStreaks(),
           fetchJourney(),
+          fetchQadaPlan(),
         ]);
         const yesterday = await fetchDay(addDaysIso(day.date, -1)).catch(
           () => null,
         );
         dayRef.current = day;
+        setWomanCopy(!me.jamaahExpected);
         setState((s) => ({
           ...s,
           day,
@@ -131,6 +147,7 @@ export function DayProvider({ children }: { children: ReactNode }) {
           streaks,
           journey,
           yesterday,
+          plan,
           loading: false,
         }));
       } catch (err) {
@@ -159,15 +176,17 @@ export function DayProvider({ children }: { children: ReactNode }) {
         const result = await patchDayItems(current.date, items);
         const day = dayFromResult(result);
         dayRef.current = day;
-        const [streaks, journey] = await Promise.all([
+        const [streaks, journey, plan] = await Promise.all([
           fetchStreaks(),
           fetchJourney(),
+          fetchQadaPlan(),
         ]);
         setState((s) => ({
           ...s,
           day,
           streaks,
           journey,
+          plan,
           lastSave: result,
           error: null,
         }));
@@ -182,6 +201,31 @@ export function DayProvider({ children }: { children: ReactNode }) {
       }
     },
     [refresh],
+  );
+
+  const changePlan = useCallback(
+    async (change: () => Promise<QadaPlan>) => {
+      const plan = await change();
+      requestBackup();
+      // A refresh already running may have read the plan before this change.
+      await refreshInFlight.current;
+      await refresh();
+      return plan;
+    },
+    [refresh],
+  );
+  const savePlan = useCallback(
+    (answers: QadaAnswers, pace: number | null) =>
+      changePlan(() => saveQadaAnswers(answers, pace)),
+    [changePlan],
+  );
+  const setPace = useCallback(
+    (pace: number) => changePlan(() => setQadaPace(pace)),
+    [changePlan],
+  );
+  const correctRemaining = useCallback(
+    (remaining: number) => changePlan(() => correctQadaRemaining(remaining)),
+    [changePlan],
   );
 
   useEffect(() => {
@@ -199,8 +243,16 @@ export function DayProvider({ children }: { children: ReactNode }) {
   }, [refresh]);
 
   const value = useMemo<DayStore>(
-    () => ({ ...state, refresh, save, clearLastSave }),
-    [state, refresh, save, clearLastSave],
+    () => ({
+      ...state,
+      refresh,
+      save,
+      clearLastSave,
+      savePlan,
+      setPace,
+      correctRemaining,
+    }),
+    [state, refresh, save, clearLastSave, savePlan, setPace, correctRemaining],
   );
 
   return <DayContext.Provider value={value}>{children}</DayContext.Provider>;

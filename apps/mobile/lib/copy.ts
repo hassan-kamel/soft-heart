@@ -1,25 +1,27 @@
 import type { FardKey, FardStatus } from '@good-heart/core';
 import {
-  catalogAr,
   fardLabelsAr,
   fardStatusLabelsAr,
   type CopyCatalog,
 } from './i18n/catalog-ar';
-import { catalogEn, fardLabelsEn, fardStatusLabelsEn } from './i18n/catalog-en';
+import { fardLabelsEn, fardStatusLabelsEn } from './i18n/catalog-en';
 import { getLocale } from './i18n/locale-store';
+import { activeCatalog, womanStatusLabels } from './i18n/woman-copy';
 
-function activeCatalog(): CopyCatalog {
-  return getLocale() === 'en' ? catalogEn : catalogAr;
+function activeStatusLabels(): Record<FardStatus, string> {
+  const locale = getLocale();
+  const labels = locale === 'en' ? fardStatusLabelsEn : fardStatusLabelsAr;
+  return { ...labels, ...womanStatusLabels(locale) };
 }
 
 /**
- * Locale-aware copy. Reads always go through the active locale so screens
+ * Locale-aware copy. Reads always go through the active catalog so screens
  * that import `copy` keep working without a full hook migration. Prefer
  * `useCopy()` inside React trees that must re-render on switch.
  */
 export const copy: CopyCatalog = new Proxy({} as CopyCatalog, {
   get(_target, prop) {
-    const catalog = activeCatalog();
+    const catalog = activeCatalog(getLocale());
     return catalog[prop as keyof CopyCatalog];
   },
 });
@@ -49,16 +51,14 @@ export const fardStatusLabels: Record<FardStatus, string> = new Proxy(
   {} as Record<FardStatus, string>,
   {
     get(_target, prop) {
-      const labels =
-        getLocale() === 'en' ? fardStatusLabelsEn : fardStatusLabelsAr;
+      const labels = activeStatusLabels();
       return labels[prop as FardStatus];
     },
     ownKeys() {
       return Object.keys(fardStatusLabelsAr);
     },
     getOwnPropertyDescriptor(_target, prop) {
-      const labels =
-        getLocale() === 'en' ? fardStatusLabelsEn : fardStatusLabelsAr;
+      const labels = activeStatusLabels();
       return {
         configurable: true,
         enumerable: true,

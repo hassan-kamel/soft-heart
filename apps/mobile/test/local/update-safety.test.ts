@@ -64,3 +64,13 @@ test('opening the app after an update keeps every row it found', async () => {
       );
   }
 });
+
+test('version 2 adds an empty plan and touches nothing else', async () => {
+  const db = await v1Phone();
+  const before = await snapshot(db);
+  await migrate(db);
+  assert.deepEqual(await snapshot(db), before);
+  assert.deepEqual(await db.all('SELECT * FROM qada_plan'), []);
+  const row = await db.get<{ user_version: number }>('PRAGMA user_version');
+  assert.equal(row?.user_version, 2);
+});

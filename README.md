@@ -6,12 +6,14 @@ keep.
 **It works fully offline. No account, no sign-in, and your data never leaves your phone.**
 
 <p align="center">
-  <img src="docs/media/demo.gif" alt="Logging the five prayers on a new install, then the celebration" width="300">
+  <img src="docs/media/demo.gif" alt="Answering the first questions, choosing a make-up plan, then logging the five prayers" width="300">
 </p>
 
-<p align="center"><a href="docs/media/demo.mp4">Watch the full silent demo (37 seconds, MP4)</a></p>
+<p align="center"><a href="docs/media/demo.mp4">Watch the full silent demo (45 seconds, MP4)</a></p>
 
-- A new install opens straight on Today. Tap each prayer once you've prayed it.
+- A new install opens on a few short questions, then Today. Tap each prayer once you've prayed it.
+- Prayers missed in the past get a plan: how many to make up with each prayer, and the day you
+  finish in Hijri and Gregorian dates. One tap logs a make-up.
 - The five-prayers streak grows on every day all five are prayed: in congregation, alone or
   late. Only a missed prayer breaks it.
 - Log prayers by hand, with sunnah, Quran and adhkar on the same day.
@@ -24,9 +26,9 @@ The app's interface is Arabic by default; English is available under Profile →
 
 ## Screenshots
 
-|                                       First launch                                        |                                       All five prayed                                       |                                             Streak kept                                             |
-| :---------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------: |
-| <img src="docs/media/01-today-first-launch.png" alt="Today on a new install" width="240"> | <img src="docs/media/03-celebration.png" alt="The all-five-prayed celebration" width="240"> | <img src="docs/media/04-today-kept.png" alt="Today with a one-day five-prayers streak" width="240"> |
+|                                       First launch                                        |                                              Choosing a plan                                              |                                       All five prayed                                       |                                            Today with a plan                                             |
+| :---------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------: |
+| <img src="docs/media/01-welcome.png" alt="The first screen on a new install" width="180"> | <img src="docs/media/02-plan.png" alt="Plan cards with a finish date in Hijri and Gregorian" width="180"> | <img src="docs/media/03-celebration.png" alt="The all-five-prayed celebration" width="180"> | <img src="docs/media/04-today-kept.png" alt="Today with make-ups logged beside each prayer" width="180"> |
 
 |                                History                                 |                            Badges                             |                              Garden                               |                                   Profile                                    |
 | :--------------------------------------------------------------------: | :-----------------------------------------------------------: | :---------------------------------------------------------------: | :--------------------------------------------------------------------------: |

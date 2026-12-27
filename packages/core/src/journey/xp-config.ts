@@ -6,6 +6,7 @@ export const SOFT_CAP_MAX = 124 as const; // 100 + 0.5*49 from raw 149
 export const PRAYER_XP = {
   fardJamaah: 10,
   fardAlone: 8,
+  fardJamaahNoJamaahExpected: 8,
   fardAloneNoJamaahExpected: 10,
   fardQada: 4,
   sunnah: 2,

@@ -9,6 +9,7 @@ import {
   DAILY_CEILING,
   FARD_KEYS,
   MISC_ADHKAR_KEYS,
+  QADA_COUNT_MAX,
   computeScore,
   type DayItems,
   type QuranTierPages,
@@ -58,14 +59,15 @@ import {
 import { useDay } from '../../lib/day-store';
 import { appFonts } from '../../lib/fonts';
 import { formatPoints, longDate } from '../../lib/format';
+import { manualPatch } from '../../lib/qada-view';
 import { textStart } from '../../lib/rtl';
-
-const QADA_MAX = 5;
 
 export default function ManualCheckScreen() {
   const { day, me, loading, save } = useDay();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState<DayItems>(day?.items ?? {});
+  /** The day as it was when editing began. */
+  const [from, setFrom] = useState<DayItems>({});
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,6 +103,7 @@ export default function ManualCheckScreen() {
   const isFriday = new Date(`${day.date}T00:00:00Z`).getUTCDay() === 5;
 
   function edit(next: DayItems) {
+    if (!dirty) setFrom(draft);
     setDraft(next);
     setDirty(true);
     setError(null);
@@ -110,7 +113,7 @@ export default function ManualCheckScreen() {
     setSaving(true);
     setError(null);
     try {
-      await save(draft);
+      await save(manualPatch(draft, from));
       setDirty(false);
       router.push('/(app)/scorecard');
     } catch (err) {
@@ -253,10 +256,12 @@ export default function ManualCheckScreen() {
                   </Meta>
                 </View>
                 <Stepper
-                  value={draft.qadaBacklog ?? 0}
-                  max={QADA_MAX}
+                  value={draft.qada?.extra ?? 0}
+                  max={QADA_COUNT_MAX}
                   disabled={locked}
-                  onChange={(n) => edit({ ...draft, qadaBacklog: n })}
+                  onChange={(n) =>
+                    edit({ ...draft, qada: { ...draft.qada, extra: n } })
+                  }
                   increaseLabel={copy.addQada}
                   decreaseLabel={copy.removeQada}
                 />

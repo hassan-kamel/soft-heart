@@ -52,7 +52,8 @@ export function longDate(date: string): string {
 
 /** "4 ديسمبر 2026": the Gregorian line under the Hijri date. */
 export function gregorian(date: string): string {
-  return longDateFormatter().format(fromIsoDate(date));
+  // iOS puts a comma before the year in Arabic; Android does not.
+  return longDateFormatter().format(fromIsoDate(date)).replace('\u060c', '');
 }
 
 const monthYearFormatter = byLocale({
