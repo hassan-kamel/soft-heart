@@ -1,0 +1,39 @@
+# Rerun a release's iOS build when it fails, up to three attempts in all.
+# GitHub sometimes has no free macOS runner and fails the build without
+# starting it, which leaves the release without its IPA.
+# It starts the same way as the iOS build: release.yml dispatches it on the new
+# tag, and a tag pushed by hand starts it directly.
+name: iOS IPA Retry
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: ios-release-retry-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  watch:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # Three attempts, each up to 15 minutes in the queue and 90 building.
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Watch the iOS build and rerun it if it fails
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/retry-ios-build.mjs "$GITHUB_REF_NAME"
