@@ -6,7 +6,8 @@
 # - Tags created with GITHUB_TOKEN do not fire other workflows, so the
 #   Android APK and iOS IPA builds are dispatched on the new tag explicitly;
 #   they attach the signed APK (ANDROID_KEYSTORE_* secrets required) and the
-#   unsigned IPA to this release.
+#   unsigned IPA to this release. A third workflow reruns the IPA build if it
+#   fails.
 name: Release
 
 on:
@@ -85,6 +86,7 @@ jobs:
         run: |
           gh workflow run android-release.yml --ref "$VERSION"
           gh workflow run ios-release.yml --ref "$VERSION"
+          gh workflow run ios-release-retry.yml --ref "$VERSION"
 
       - name: Nothing to release
         if: steps.version.outputs.version == ''

@@ -109,6 +109,10 @@ Workflow **iOS IPA Release** runs on a macOS runner: `expo prebuild`, `pod insta
 unsigned Release archive, zipped as `soft-heart-unsigned.ipa` and attached to the release. No
 Apple account or secret is needed; people sign the IPA themselves to sideload it.
 
+GitHub sometimes has no free macOS runner and fails the build without starting it. Workflow
+**iOS IPA Retry** watches each release's build and reruns it if it fails, up to three attempts in
+all. A build you cancel stays cancelled.
+
 To build it on a Mac (Xcode and CocoaPods installed):
 
 ```bash
